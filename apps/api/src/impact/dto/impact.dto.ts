@@ -37,6 +37,24 @@ export class CreateImpactLogDto {
   notes?: string;
 }
 
+/* ─── Admin records impact for a member ─────────────────────── */
+
+export class RecordImpactDto extends CreateImpactLogDto {
+  @ApiProperty({ description: "The member the impact is recorded for" })
+  @IsUUID()
+  userId!: string;
+}
+
+/* ─── Member picker query ──────────────────────────────────── */
+
+export class MemberSearchDto {
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(80)
+  q?: string;
+}
+
 /* ─── History query ────────────────────────────────────────── */
 
 export class HistoryQueryDto {
