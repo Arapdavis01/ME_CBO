@@ -12,6 +12,8 @@ import {
   CreateImpactLogDto,
   HistoryQueryDto,
   IssueCertificateDto,
+  MemberSearchDto,
+  RecordImpactDto,
 } from "./dto/impact.dto";
 import { RequirePermissions } from "../auth/decorators/permissions.decorator";
 import { CurrentUser } from "../auth/decorators/current-user.decorator";
@@ -56,6 +58,22 @@ export class ImpactController {
     return this.impact.log(claims.sub, claims.sub, dto);
   }
 
+  /* ─── Record impact for a member (admins, field officers) ──── */
+
+  @Get("members")
+  @RequirePermissions("impact:record")
+  @ApiOperation({ summary: "Member picker for recording impact (names only)" })
+  async members(@Query() q: MemberSearchDto) {
+    return { items: await this.impact.searchMembers(q.q) };
+  }
+
+  @Post("record")
+  @RequirePermissions("impact:record")
+  @ApiOperation({ summary: "Record impact on behalf of a member" })
+  async record(@Body() dto: RecordImpactDto, @CurrentUser() claims: AccessClaims) {
+    return this.impact.record(dto, claims.sub);
+  }
+
   /* ─── Club (public counters) ───────────────────────────────── */
 
   @Public()
@@ -93,3 +111,4 @@ export class ImpactController {
     return { certificate };
   }
 }
+  
