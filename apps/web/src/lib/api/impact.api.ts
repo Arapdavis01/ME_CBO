@@ -7,6 +7,14 @@ import type {
   ImpactHistory,
 } from "@/types/impact";
 
+export type RecordableType =
+  | "TREES_PLANTED"
+  | "WASTE_COLLECTED"
+  | "HOURS_VOLUNTEERED"
+  | "EVENT_ATTENDED";
+
+export type MemberOption = { id: string; fullName: string; location: string | null };
+
 export const impactApi = {
   mine: () => api.get<{ metrics: ImpactMetric }>("/impact/me"),
 
@@ -24,4 +32,20 @@ export const impactApi = {
 
   issueCertificate: (type: Certificate["type"]) =>
     api.post<{ certificate: Certificate }>("/impact/certificates", { type }),
+
+  /** Admins / field officers: names of active members for the picker. */
+  members: (q = "") =>
+    api.get<{ items: MemberOption[] }>(`/impact/members${q ? `?q=${encodeURIComponent(q)}` : ""}`),
+
+  /** Admins / field officers: record impact on behalf of a member. */
+  record: (input: {
+    userId: string;
+    type: RecordableType;
+    value: number;
+    notes?: string;
+  }) =>
+    api.post<{ logId: string; memberName: string; newBadges: unknown[] }>(
+      "/impact/record",
+      input,
+    ),
 };
