@@ -25,6 +25,8 @@ import { PublicModule } from "./public/public.module";
 import { InventoryModule } from "./inventory/inventory.module";
 import { SwapModule } from "./swap/swap.module";
 import { LearningModule } from "./learning/learning.module";
+import { DashboardModule } from "./dashboard/dashboard.module";
+import { DashboardModule } from "./dashboard/dashboard.module";
 
 /* ─── Cross-cutting concerns ─────────────────────────────────────── */
 import { ThrottlerBehindProxyGuard } from "./common/guards/throttler.guard";
@@ -67,11 +69,12 @@ import { LoggingInterceptor } from "./common/interceptors/logging.interceptor";
     InventoryModule,
     SwapModule,
     LearningModule,
+    DashboardModule,
+    DashboardModule,
 
     /* Add the remaining feature modules here as they are created
-       (inventory, incidents, swap, learning, finance, petitions,
-       admin). A module that is not listed here has NO routes,
-       even if its files exist in the repo. */
+       (incidents, finance, petitions, admin). A module that is not
+       listed here has NO routes, even if its files exist in the repo. */
   ],
 
   providers: [
