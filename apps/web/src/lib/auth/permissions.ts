@@ -21,6 +21,7 @@ export type Permission =
   | "impact:read"
   | "impact:read:all"
   | "impact:log"
+  | "impact:record"
   | "impact:certificate:issue"
   | "members:read"
   | "members:directory"
@@ -61,6 +62,7 @@ const ROLES: Record<Role, Permission[]> = {
     "impact:read",
     "impact:read:all",
     "impact:log",
+    "impact:record",
     "impact:certificate:issue",
     "members:read",
     "members:directory",
@@ -99,6 +101,7 @@ const ROLES: Record<Role, Permission[]> = {
     "events:proof:verify",
     "impact:read",
     "impact:read:all",
+    "impact:record",
     "impact:certificate:issue",
     "members:read",
     "members:directory",
@@ -138,6 +141,7 @@ const ROLES: Record<Role, Permission[]> = {
     "events:proof:verify",
     "impact:read",
     "impact:log",
+    "impact:record",
     "members:read",
     "inventory:read",
     "inventory:checkout",
