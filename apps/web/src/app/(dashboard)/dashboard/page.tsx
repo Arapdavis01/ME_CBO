@@ -88,7 +88,7 @@ export default function DashboardPage() {
                 value={nf.format(data.admin.upcomingEventsCount)}
                 hint="Open to members"
                 icon={CalendarDays}
-                tone="sky"
+                tone="forest"
               />
             </Link>
             {data.admin.pendingInventoryRequests !== null && (
