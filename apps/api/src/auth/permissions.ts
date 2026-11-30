@@ -3,7 +3,7 @@ import type { Role } from "@prisma/client";
 export type Permission =
   | "events:read" | "events:create" | "events:update" | "events:delete"
   | "events:checkin" | "events:proof:verify"
-  | "impact:read" | "impact:read:all" | "impact:log" | "impact:certificate:issue"
+  | "impact:read" | "impact:read:all" | "impact:log" | "impact:record" | "impact:certificate:issue"
   | "members:read" | "members:directory" | "members:approve" | "members:create" | "members:manage"
   | "inventory:read" | "inventory:checkout" | "inventory:approve" | "inventory:manage"
   | "incidents:read" | "incidents:create" | "incidents:resolve"
@@ -18,7 +18,7 @@ export type Permission =
 const ROLES: Record<Role, Permission[]> = {
   SUPER_ADMIN: [
     "events:read","events:create","events:update","events:delete","events:checkin","events:proof:verify",
-    "impact:read","impact:read:all","impact:log","impact:certificate:issue",
+    "impact:read","impact:read:all","impact:log","impact:record","impact:certificate:issue",
     "members:read","members:directory","members:approve","members:create","members:manage",
     "inventory:read","inventory:checkout","inventory:approve","inventory:manage",
     "incidents:read","incidents:create","incidents:resolve",
@@ -29,10 +29,9 @@ const ROLES: Record<Role, Permission[]> = {
   ],
   OPERATIONS_ADMIN: [
     "events:read","events:create","events:update","events:delete","events:checkin","events:proof:verify",
-    "impact:read","impact:read:all","impact:certificate:issue",
+    "impact:read","impact:read:all","impact:record","impact:certificate:issue",
     "members:read","members:directory","members:approve","members:create",
-    "inventory:read","inventory:checkout","inventory:approve","inventory:manage",
-    "incidents:read","incidents:create","incidents:resolve",
+    "inventory:read","inventory:checkout","inventory:approve","inventory:manage","incidents:read","incidents:create","incidents:resolve",
     "swap:read","learning:read","learning:manage","petitions:manage","projects:manage","announcements:manage",
   ],
   FINANCE_ADMIN: [
@@ -42,7 +41,7 @@ const ROLES: Record<Role, Permission[]> = {
   ],
   TEAM_LEAD: [
     "events:read","events:update","events:checkin","events:proof:verify",
-    "impact:read","impact:log","members:read",
+    "impact:read","impact:log","impact:record","members:read",
     "inventory:read","inventory:checkout",
     "incidents:read","incidents:create",
     "swap:read","learning:read",
