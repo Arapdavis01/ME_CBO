@@ -26,7 +26,6 @@ import { InventoryModule } from "./inventory/inventory.module";
 import { SwapModule } from "./swap/swap.module";
 import { LearningModule } from "./learning/learning.module";
 import { DashboardModule } from "./dashboard/dashboard.module";
-import { DashboardModule } from "./dashboard/dashboard.module";
 
 /* ─── Cross-cutting concerns ─────────────────────────────────────── */
 import { ThrottlerBehindProxyGuard } from "./common/guards/throttler.guard";
@@ -69,7 +68,6 @@ import { LoggingInterceptor } from "./common/interceptors/logging.interceptor";
     InventoryModule,
     SwapModule,
     LearningModule,
-    DashboardModule,
     DashboardModule,
 
     /* Add the remaining feature modules here as they are created
