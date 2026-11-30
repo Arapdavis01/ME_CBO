@@ -13,6 +13,7 @@ import type {
 } from "@prisma/client";
 import type {
   CreateImpactLogDto,
+  RecordImpactDto,
   IssueCertificateDto,
   ImpactMetricResponse,
   BadgeResponse,
@@ -62,6 +63,41 @@ export class ImpactService {
       logId: log.id,
       newBadges: newBadges.filter((b) => b.earned && b.earnedAt).map((b) => b),
     };
+  }
+
+  /* ─────────────────────────────────────────────────────────── */
+  /*  Admin / field officer: record impact for a member         */
+  /* ─────────────────────────────────────────────────────────── */
+  async record(
+    dto: RecordImpactDto,
+    actorId: string,
+  ): Promise<{ logId: string; memberName: string; newBadges: BadgeResponse[] }> {
+    const member = await this.prisma.user.findFirst({
+      where: { id: dto.userId, status: "ACTIVE" },
+      select: { id: true, fullName: true },
+    });
+    if (!member) throw new NotFoundException("Active member not found");
+
+    const result = await this.log(member.id, actorId, {
+      type: dto.type,
+      value: dto.value,
+      eventId: dto.eventId,
+      notes: dto.notes,
+    });
+    return { ...result, memberName: member.fullName };
+  }
+
+  /** Light member picker for the "Record impact" form: names only. */
+  async searchMembers(q?: string): Promise<{ id: string; fullName: string; location: string | null }[]> {
+    return this.prisma.user.findMany({
+      where: {
+        status: "ACTIVE",
+        ...(q ? { fullName: { contains: q, mode: "insensitive" } } : {}),
+      },
+      orderBy: { fullName: "asc" },
+      take: 20,
+      select: { id: true, fullName: true, location: true },
+    });
   }
 
   /* ─────────────────────────────────────────────────────────── */
