@@ -73,7 +73,7 @@ export class DashboardService {
         pendingInventoryRequests: number | null;
         club: Totals;
       };
-      fieldwork?: { recordedLast30Days: number };
+      fieldwork?: { recordedLast30Days: number; pendingClaims: number };
       equipment?: { myOpenRequests: number };
     } = {
       me: toTotals(mine),
@@ -108,11 +108,13 @@ export class DashboardService {
 
     if (has("impact:record")) {
       const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
-      result.fieldwork = {
-        recordedLast30Days: await this.prisma.impactLog.count({
+      const [recordedLast30Days, pendingClaims] = await Promise.all([
+        this.prisma.impactLog.count({
           where: { createdById: claims.sub, createdAt: { gte: since } },
         }),
-      };
+        this.prisma.impactClaim.count({ where: { status: "PENDING" } }),
+      ]);
+      result.fieldwork = { recordedLast30Days, pendingClaims };
     }
 
     if (has("inventory:checkout")) {
