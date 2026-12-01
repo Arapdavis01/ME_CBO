@@ -89,7 +89,7 @@ export class EventsService {
         coverImageUrl: dto.coverImageUrl ?? null,
         checkInCode,
         createdById: actorId,
-        status: "DRAFT",
+        status: dto.publish ? "PUBLISHED" : "DRAFT",
       },
     });
 
