@@ -26,7 +26,7 @@ export type DashboardSummary = {
     club: Totals;
   };
   /** Present for roles that can record impact for members. */
-  fieldwork?: { recordedLast30Days: number };
+  fieldwork?: { recordedLast30Days: number; pendingClaims: number };
   /** Present for roles that can borrow equipment. */
   equipment?: { myOpenRequests: number };
 };
