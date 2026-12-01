@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Search, ShieldAlert } from "lucide-react";
-import { adminApi, type AdminUser } from "@/lib/api/admin.api";
+import { KeyRound, Search, ShieldAlert } from "lucide-react";
+import { adminApi, type AdminUser, type RecoveryAction } from "@/lib/api/admin.api";
 import { ApiError } from "@/lib/api/client";
 import { useAuth } from "@/hooks/useAuth";
 import { usePermissions } from "@/hooks/usePermissions";
@@ -26,6 +26,7 @@ export default function UsersPage() {
   const { can } = usePermissions();
   const qc = useQueryClient();
   const [q, setQ] = useState("");
+  const [open, setOpen] = useState<string | null>(null);
   const allowed = can("admin:users:manage");
   const iAmChair = me?.role === "SUPER_ADMIN";
 
@@ -44,6 +45,29 @@ export default function UsersPage() {
     },
     onError: (e) => toast.error(e instanceof ApiError ? e.message : "Could not update."),
   });
+
+  const recover = useMutation({
+    mutationFn: (v: { id: string; action: RecoveryAction }) => adminApi.recover(v.id, v.action),
+    onSuccess: async (r) => {
+      if (r.emailSent === false) toast.error(r.message);
+      else toast.success(r.message);
+      await qc.invalidateQueries({ queryKey: ["admin", "users"] });
+    },
+    onError: (e) => toast.error(e instanceof ApiError ? e.message : "Could not complete that."),
+  });
+
+  const ACTIONS: { action: RecoveryAction; label: string; hint: string; confirm?: string }[] = [
+    { action: "reset-link", label: "Send password reset link", hint: "Emails a link that expires in 30 minutes." },
+    { action: "unlock", label: "Unlock sign-in", hint: "Clears the lockout after too many wrong passwords." },
+    { action: "sign-out", label: "Sign out all devices", hint: "For a lost phone or a suspected hacked account." },
+    {
+      action: "reset-mfa",
+      label: "Reset two-factor",
+      hint: "For a lost phone and backup codes. They set it up again.",
+      confirm: "Reset two-factor for this person? They will be signed out.",
+    },
+    { action: "resend-invite", label: "Resend invitation", hint: "Only for people who have never signed in." },
+  ];
 
   if (!allowed) {
     return (
@@ -99,6 +123,40 @@ export default function UsersPage() {
         >
           {u.status === "ACTIVE" ? "Suspend" : "Activate"}
         </button>
+
+        <button
+          type="button"
+          disabled={isMe || protectedChair}
+          onClick={() => setOpen(open === u.id ? null : u.id)}
+          aria-expanded={open === u.id}
+          className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border px-3 text-sm font-medium disabled:opacity-50"
+        >
+          <KeyRound className="h-4 w-4" aria-hidden /> Recover login
+        </button>
+
+        {open === u.id && (
+          <ul className="w-full space-y-1 border-t border-[var(--border)] pt-3">
+            {ACTIONS.map((a) => (
+              <li key={a.action} className="flex flex-wrap items-center justify-between gap-2">
+                <div className="min-w-0 text-sm">
+                  <p className="font-medium text-[var(--fg)]">{a.label}</p>
+                  <p className="text-xs text-[var(--fg-subtle)]">{a.hint}</p>
+                </div>
+                <button
+                  type="button"
+                  disabled={recover.isPending}
+                  onClick={() => {
+                    if (a.confirm && !confirm(a.confirm)) return;
+                    recover.mutate({ id: u.id, action: a.action });
+                  }}
+                  className="min-h-[40px] rounded-lg border px-3 text-sm font-medium disabled:opacity-50"
+                >
+                  Do it
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
       </li>
     );
   };
