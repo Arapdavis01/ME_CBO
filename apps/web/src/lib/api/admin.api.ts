@@ -1,5 +1,6 @@
 // apps/web/src/lib/api/admin.api.ts
 import { api } from "./client";
+import type { AuditLogEntry, SystemSettings } from "@/types/admin";
 
 export type CatalogueGroup = { group: string; items: { key: string; label: string }[] };
 
@@ -24,35 +25,18 @@ export type AdminUser = {
   createdAt: string;
 };
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-export type AuditEntry = {
-  id: string;
-  action: string;
-  target?: string | null;
-  createdAt: string;
-  actorId?: string | null;
-  actor?: any;
-  meta?: any;
-  [key: string]: any;
-};
-export type AuditLogsResponse = {
-  items: AuditEntry[];
-  total?: number;
-  page?: number;
-  pageSize?: number;
-  totalPages?: number;
-  [key: string]: any;
-};
-/* eslint-enable @typescript-eslint/no-explicit-any */
-
 export const adminApi = {
-  auditLogs: (params: { page?: number; pageSize?: number } = {}): Promise<AuditLogsResponse> => {
+  auditLogs: (params?: { page?: number; pageSize?: number }) => {
     const qs = new URLSearchParams();
-    if (params.page) qs.set("page", String(params.page));
-    if (params.pageSize) qs.set("pageSize", String(params.pageSize));
-    const q = qs.toString();
-    return api.get<AuditLogsResponse>(`/admin/audit-logs${q ? `?${q}` : ""}`);
+    if (params?.page) qs.set("page", String(params.page));
+    if (params?.pageSize) qs.set("pageSize", String(params.pageSize));
+    const q = qs.toString() ? `?${qs.toString()}` : "";
+    return api.get<{ items: AuditLogEntry[]; total: number }>(`/admin/audit-logs${q}`);
   },
+
+  settings: () => api.get<{ settings: SystemSettings }>("/admin/settings"),
+  updateSettings: (patch: Partial<SystemSettings>) =>
+    api.patch<{ settings: SystemSettings }>("/admin/settings", patch),
 
   roles: () => api.get<RolesResponse>("/admin/roles"),
   setRole: (role: string, permissions: string[]) =>
