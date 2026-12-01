@@ -1,5 +1,6 @@
 import {
   IsEnum,
+  IsIn,
   IsISO8601,
   IsNumber,
   IsOptional,
@@ -45,6 +46,45 @@ export class RecordImpactDto extends CreateImpactLogDto {
   userId!: string;
 }
 
+/* ─── Member submits an activity for approval ─────────────────── */
+
+const CLAIM_TYPES = ["TREES_PLANTED", "WASTE_COLLECTED", "HOURS_VOLUNTEERED", "EVENT_ATTENDED"] as const;
+
+export class SubmitClaimDto {
+  @ApiProperty({ enum: CLAIM_TYPES })
+  @IsIn(CLAIM_TYPES)
+  type!: (typeof CLAIM_TYPES)[number];
+
+  @ApiProperty({ example: 10 })
+  @IsNumber()
+  @Min(0.1)
+  @Max(10000)
+  value!: number;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsUUID()
+  eventId?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  notes?: string;
+}
+
+export class ReviewClaimDto {
+  @ApiProperty({ enum: ["APPROVED", "REJECTED"] })
+  @IsIn(["APPROVED", "REJECTED"])
+  decision!: "APPROVED" | "REJECTED";
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(300)
+  note?: string;
+}
+
 /* ─── Member picker query ──────────────────────────────────── */
 
 export class MemberSearchDto {
@@ -85,6 +125,19 @@ export class IssueCertificateDto {
 }
 
 /* ─── Response shapes ──────────────────────────────────────── */
+
+export type ClaimResponse = {
+  id: string;
+  userId: string;
+  memberName: string;
+  type: ImpactType;
+  value: number;
+  notes: string | null;
+  status: "PENDING" | "APPROVED" | "REJECTED";
+  reviewNote: string | null;
+  createdAt: string;
+  reviewedAt: string | null;
+};
 
 export type ImpactMetricResponse = {
   treesPlanted: number;
