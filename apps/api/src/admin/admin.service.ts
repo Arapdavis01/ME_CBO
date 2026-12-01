@@ -4,6 +4,7 @@ import {
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
+import { createHash, randomBytes } from "node:crypto";
 import type { Role } from "@prisma/client";
 import { PrismaService } from "../prisma/prisma.service";
 import { AuditService } from "../audit/audit.service";
@@ -18,7 +19,10 @@ import {
   permissionsFor,
   type Permission,
 } from "../auth/permissions";
-import type { UpdateUserDto } from "./dto/admin.dto";
+import { RedisService } from "../redis/redis.service";
+import { EmailService } from "../email/email.service";
+import { MembersService } from "../members/members.service";
+import type { RecoveryAction, UpdateUserDto } from "./dto/admin.dto";
 
 type Actor = { sub: string; role: Role };
 
@@ -28,6 +32,9 @@ export class AdminService {
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
     private readonly registry: PermissionsRegistry,
+    private readonly redis: RedisService,
+    private readonly email: EmailService,
+    private readonly members: MembersService,
   ) {}
 
   /* ─── Roles & permissions ───────────────────────────────── */
@@ -176,5 +183,93 @@ export class AdminService {
       metadata: { from: { role: target.role, status: target.status }, to: dto },
     });
     return updated;
+  }
+
+  /* ─── Login recovery (ICT Manager helps a member) ───────── */
+
+  async recover(id: string, action: RecoveryAction, actor: Actor) {
+    if (id === actor.sub) {
+      throw new ForbiddenException("Use your own Security page to manage your account");
+    }
+    const target = await this.prisma.user.findUnique({ where: { id } });
+    if (!target) throw new NotFoundException("User not found");
+    if (target.role === "SUPER_ADMIN" && actor.role !== "SUPER_ADMIN") {
+      throw new ForbiddenException("Only the Chairperson can recover the Chairperson account");
+    }
+
+    const revokeSessions = () =>
+      this.prisma.refreshToken.updateMany({
+        where: { userId: id, revokedAt: null },
+        data: { revokedAt: new Date() },
+      });
+
+    let message = "Done.";
+    let emailSent: boolean | undefined;
+
+    switch (action) {
+      case "reset-link": {
+        if (target.status === "SUSPENDED") {
+          throw new BadRequestException("This account is suspended. Reactivate it first.");
+        }
+        const token = randomBytes(32).toString("hex");
+        const tokenHash = createHash("sha256").update(token).digest("hex");
+        await this.prisma.$transaction([
+          this.prisma.passwordReset.updateMany({
+            where: { userId: id, usedAt: null },
+            data: { usedAt: new Date() },
+          }),
+          this.prisma.passwordReset.create({
+            data: { userId: id, tokenHash, expiresAt: new Date(Date.now() + 30 * 60 * 1000) },
+          }),
+        ]);
+        const site = process.env.APP_ORIGIN?.split(",")[0]?.trim() ?? "http://localhost:3000";
+        try {
+          await this.email.sendPasswordReset(target.email, `${site}/reset-password?token=${token}`);
+          emailSent = true;
+          message = `A reset link was emailed to ${target.email}. It expires in 30 minutes.`;
+        } catch {
+          emailSent = false;
+          message = "The reset email could not be sent. Check the mail settings and try again.";
+        }
+        break;
+      }
+      case "reset-mfa": {
+        await this.prisma.user.update({
+          where: { id },
+          data: { mfaEnabled: false, mfaSecret: null, mfaBackupCodes: [] },
+        });
+        await revokeSessions();
+        message = "Two-factor was reset and the person was signed out. They set it up again at next sign-in.";
+        break;
+      }
+      case "unlock": {
+        const email = target.email.trim().toLowerCase();
+        await Promise.allSettled([
+          this.redis.del(`fail:login:${email}`),
+          this.redis.del(`lock:login:${email}`),
+        ]);
+        message = "Sign-in lockout cleared.";
+        break;
+      }
+      case "sign-out": {
+        const r = await revokeSessions();
+        message = r.count ? "Signed out of every device." : "They had no active sessions.";
+        break;
+      }
+      case "resend-invite": {
+        const r = await this.members.resendInvite(id, actor.sub);
+        emailSent = r.emailSent;
+        message = r.emailSent ? "Invitation sent again." : "The invitation email could not be sent.";
+        break;
+      }
+    }
+
+    void this.audit.record({
+      actorId: actor.sub,
+      action: `admin.recovery.${action}`,
+      target: id,
+      metadata: { email: target.email, emailSent },
+    });
+    return { ok: true, message, emailSent };
   }
 }
