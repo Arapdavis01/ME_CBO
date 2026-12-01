@@ -3,6 +3,8 @@ import {
   Controller,
   Get,
   Param,
+  ParseUUIDPipe,
+  Patch,
   Post,
   Query,
 } from "@nestjs/common";
@@ -14,6 +16,8 @@ import {
   IssueCertificateDto,
   MemberSearchDto,
   RecordImpactDto,
+  SubmitClaimDto,
+  ReviewClaimDto,
 } from "./dto/impact.dto";
 import { RequirePermissions } from "../auth/decorators/permissions.decorator";
 import { CurrentUser } from "../auth/decorators/current-user.decorator";
@@ -53,9 +57,41 @@ export class ImpactController {
   /* ─── Log ──────────────────────────────────────────────────── */
 
   @Post("log")
-  @RequirePermissions("impact:log")
+  @RequirePermissions("impact:record")
   async log(@Body() dto: CreateImpactLogDto, @CurrentUser() claims: AccessClaims) {
     return this.impact.log(claims.sub, claims.sub, dto);
+  }
+
+  /* ─── Member submissions (need approval) ───────────────────── */
+
+  @Post("claims")
+  @RequirePermissions("impact:log")
+  @ApiOperation({ summary: "Submit my activity for approval" })
+  async submitClaim(@Body() dto: SubmitClaimDto, @CurrentUser() claims: AccessClaims) {
+    return { claim: await this.impact.submitClaim(claims.sub, dto) };
+  }
+
+  @Get("claims/mine")
+  @RequirePermissions("impact:log")
+  async myClaims(@CurrentUser() claims: AccessClaims) {
+    return { items: await this.impact.myClaims(claims.sub) };
+  }
+
+  @Get("claims")
+  @RequirePermissions("impact:record")
+  @ApiOperation({ summary: "Submissions waiting for review" })
+  async pendingClaims() {
+    return { items: await this.impact.pendingClaims() };
+  }
+
+  @Patch("claims/:id/review")
+  @RequirePermissions("impact:record")
+  async reviewClaim(
+    @Param("id", new ParseUUIDPipe()) id: string,
+    @Body() dto: ReviewClaimDto,
+    @CurrentUser() claims: AccessClaims,
+  ) {
+    return { claim: await this.impact.reviewClaim(id, claims.sub, dto) };
   }
 
   /* ─── Record impact for a member (admins, field officers) ──── */
@@ -111,4 +147,3 @@ export class ImpactController {
     return { certificate };
   }
 }
-  
