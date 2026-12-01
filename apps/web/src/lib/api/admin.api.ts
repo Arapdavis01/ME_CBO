@@ -25,6 +25,8 @@ export type AdminUser = {
   createdAt: string;
 };
 
+export type RecoveryAction = "reset-link" | "reset-mfa" | "unlock" | "sign-out" | "resend-invite";
+
 export const adminApi = {
   auditLogs: (params?: { page?: number; pageSize?: number }) => {
     const qs = new URLSearchParams();
@@ -45,6 +47,8 @@ export const adminApi = {
 
   users: (q = "") =>
     api.get<{ items: AdminUser[] }>(`/admin/users${q ? `?q=${encodeURIComponent(q)}` : ""}`),
+  recover: (id: string, action: RecoveryAction) =>
+    api.post<{ ok: true; message: string; emailSent?: boolean }>(`/admin/users/${id}/recovery`, { action }),
   updateUser: (id: string, input: { role?: string; status?: "ACTIVE" | "SUSPENDED" }) =>
     api.patch<{ user: AdminUser }>(`/admin/users/${id}`, input),
 };
