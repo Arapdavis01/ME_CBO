@@ -15,6 +15,8 @@ import {
   Wallet,
   Briefcase,
   Megaphone,
+  ShieldCheck,
+  UserCog,
   X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -54,6 +56,8 @@ const items: Item[] = [
   },
   { label: "Projects", href: "/admin/projects", icon: Briefcase, permission: "projects:manage" },
   { label: "Site notices", href: "/admin/announcements", icon: Megaphone, permission: "announcements:manage" },
+  { label: "Roles & permissions", href: "/admin/roles", icon: ShieldCheck, permission: "admin:roles:manage" },
+  { label: "Users & access", href: "/admin/users", icon: UserCog, permission: "admin:users:manage" },
 ];
 
 /* -------------------------------------------------------------------------- */
