@@ -19,6 +19,7 @@ enum Role {
   FINANCE_ADMIN
   TEAM_LEAD
   MEMBER
+  ICT_MANAGER
 }
 
 enum UserStatus {
@@ -535,4 +536,13 @@ model ImpactClaim {
 
   @@index([status, createdAt])
   @@index([userId, createdAt])
+}
+model RolePermission {
+  role        Role
+  permission  String
+  granted     Boolean
+  updatedById String?  @db.Uuid
+  updatedAt   DateTime @default(now()) @updatedAt
+
+  @@id([role, permission])
 }
