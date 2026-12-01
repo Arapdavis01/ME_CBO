@@ -1,5 +1,6 @@
 import {
   IsArray,
+  IsBoolean,
   IsEnum,
   IsISO8601,
   IsInt,
@@ -69,6 +70,11 @@ export class CreateEventDto {
   @IsOptional()
   @IsUrl()
   coverImageUrl?: string;
+
+  @ApiPropertyOptional({ description: "true = publish now, false/omitted = save as a draft" })
+  @IsOptional()
+  @IsBoolean()
+  publish?: boolean;
 }
 
 /* ─── Update (all optional) ──────────────────────────────── */
