@@ -25,6 +25,16 @@ export type AdminUser = {
   createdAt: string;
 };
 
+export type EmailStatus = {
+  configured: boolean;
+  verified: boolean;
+  error: string | null;
+  host: string | null;
+  port: number;
+  from: string;
+  appOrigin: string | null;
+};
+
 export type RecoveryAction = "reset-link" | "reset-mfa" | "unlock" | "sign-out" | "resend-invite";
 
 export const adminApi = {
@@ -47,6 +57,8 @@ export const adminApi = {
 
   users: (q = "") =>
     api.get<{ items: AdminUser[] }>(`/admin/users${q ? `?q=${encodeURIComponent(q)}` : ""}`),
+  emailStatus: () => api.get<EmailStatus>("/admin/email/status"),
+  emailTest: (to: string) => api.post<{ ok: boolean; message: string }>("/admin/email/test", { to }),
   recover: (id: string, action: RecoveryAction) =>
     api.post<{ ok: true; message: string; emailSent?: boolean }>(`/admin/users/${id}/recovery`, { action }),
   updateUser: (id: string, input: { role?: string; status?: "ACTIVE" | "SUSPENDED" }) =>
