@@ -15,6 +15,21 @@ export type RecordableType =
 
 export type MemberOption = { id: string; fullName: string; location: string | null };
 
+export type ClaimStatus = "PENDING" | "APPROVED" | "REJECTED";
+
+export type ImpactClaim = {
+  id: string;
+  userId: string;
+  memberName: string;
+  type: RecordableType | "CARBON_OFFSET";
+  value: number;
+  notes: string | null;
+  status: ClaimStatus;
+  reviewNote: string | null;
+  createdAt: string;
+  reviewedAt: string | null;
+};
+
 export const impactApi = {
   mine: () => api.get<{ metrics: ImpactMetric }>("/impact/me"),
 
@@ -48,4 +63,15 @@ export const impactApi = {
       "/impact/record",
       input,
     ),
+
+  /* ---- Member submissions (need approval) ---- */
+  submitClaim: (input: { type: RecordableType; value: number; notes?: string }) =>
+    api.post<{ claim: ImpactClaim }>("/impact/claims", input),
+  myClaims: () => api.get<{ items: ImpactClaim[] }>("/impact/claims/mine"),
+  pendingClaims: () => api.get<{ items: ImpactClaim[] }>("/impact/claims"),
+  reviewClaim: (id: string, decision: "APPROVED" | "REJECTED", note?: string) =>
+    api.patch<{ claim: ImpactClaim }>(`/impact/claims/${id}/review`, {
+      decision,
+      ...(note ? { note } : {}),
+    }),
 };
