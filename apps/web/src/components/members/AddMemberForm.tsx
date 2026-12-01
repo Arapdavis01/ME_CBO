@@ -1,3 +1,4 @@
+// apps/web/src/components/members/AddMemberForm.tsx
 "use client";
 
 import { useState } from "react";
@@ -24,7 +25,7 @@ const schema = z.object({
     .trim()
     .regex(/^\+?[0-9 ()-]{7,20}$/, "Enter a valid phone number")
     .or(z.literal("")),
-  role: z.enum(["MEMBER", "TEAM_LEAD", "OPERATIONS_ADMIN", "FINANCE_ADMIN"]),
+  role: z.enum(["MEMBER", "TEAM_LEAD", "OPERATIONS_ADMIN", "FINANCE_ADMIN", "ICT_MANAGER"]),
   location: z.string().trim().max(120).optional(),
 });
 type FormValues = z.infer<typeof schema>;
@@ -34,6 +35,7 @@ const ROLE_LABELS: Record<CreatableRole, string> = {
   TEAM_LEAD: "Team lead",
   OPERATIONS_ADMIN: "Operations admin",
   FINANCE_ADMIN: "Finance admin",
+  ICT_MANAGER: "ICT Manager",
 };
 
 export function AddMemberForm() {
@@ -44,7 +46,7 @@ export function AddMemberForm() {
   // Only a super admin can add another administrator.
   const roles: CreatableRole[] =
     viewerRole === "SUPER_ADMIN"
-      ? ["MEMBER", "TEAM_LEAD", "OPERATIONS_ADMIN", "FINANCE_ADMIN"]
+      ? ["MEMBER", "TEAM_LEAD", "OPERATIONS_ADMIN", "FINANCE_ADMIN", "ICT_MANAGER"]
       : ["MEMBER", "TEAM_LEAD"];
 
   const {
