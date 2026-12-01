@@ -512,3 +512,27 @@ model LearningResource {
 
   @@index([published, createdAt])
 }
+// Paste at the END of apps/api/prisma/schema.prisma
+
+enum ClaimStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model ImpactClaim {
+  id           String      @id @default(uuid()) @db.Uuid
+  userId       String      @db.Uuid
+  type         ImpactType
+  value        Float
+  eventId      String?     @db.Uuid
+  notes        String?
+  status       ClaimStatus @default(PENDING)
+  reviewedById String?     @db.Uuid
+  reviewedAt   DateTime?
+  reviewNote   String?
+  createdAt    DateTime    @default(now())
+
+  @@index([status, createdAt])
+  @@index([userId, createdAt])
+}
