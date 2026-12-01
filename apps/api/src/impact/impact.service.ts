@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ForbiddenException,
   Injectable,
   Logger,
   NotFoundException,
@@ -14,6 +15,9 @@ import type {
 import type {
   CreateImpactLogDto,
   RecordImpactDto,
+  SubmitClaimDto,
+  ReviewClaimDto,
+  ClaimResponse,
   IssueCertificateDto,
   ImpactMetricResponse,
   BadgeResponse,
@@ -98,6 +102,128 @@ export class ImpactService {
       take: 20,
       select: { id: true, fullName: true, location: true },
     });
+  }
+
+  /* ─────────────────────────────────────────────────────────── */
+  /*  Member submits an activity; an admin approves it          */
+  /* ─────────────────────────────────────────────────────────── */
+  async submitClaim(userId: string, dto: SubmitClaimDto): Promise<ClaimResponse> {
+    const pending = await this.prisma.impactClaim.count({
+      where: { userId, status: "PENDING" },
+    });
+    if (pending >= 10) {
+      throw new BadRequestException(
+        "You already have 10 submissions waiting for review. Please wait for them to be approved.",
+      );
+    }
+    const claim = await this.prisma.impactClaim.create({
+      data: {
+        userId,
+        type: dto.type,
+        value: dto.value,
+        eventId: dto.eventId ?? null,
+        notes: dto.notes ?? null,
+      },
+    });
+    void this.audit.record({
+      actorId: userId,
+      action: "impact.claim.submit",
+      target: claim.id,
+      metadata: { type: dto.type, value: dto.value },
+    });
+    return (await this.decorateClaims([claim]))[0]!;
+  }
+
+  async myClaims(userId: string): Promise<ClaimResponse[]> {
+    const rows = await this.prisma.impactClaim.findMany({
+      where: { userId },
+      orderBy: { createdAt: "desc" },
+      take: 30,
+    });
+    return this.decorateClaims(rows);
+  }
+
+  async pendingClaims(): Promise<ClaimResponse[]> {
+    const rows = await this.prisma.impactClaim.findMany({
+      where: { status: "PENDING" },
+      orderBy: { createdAt: "asc" },
+      take: 100,
+    });
+    return this.decorateClaims(rows);
+  }
+
+  async reviewClaim(
+    id: string,
+    actorId: string,
+    dto: ReviewClaimDto,
+  ): Promise<ClaimResponse> {
+    const claim = await this.prisma.impactClaim.findUnique({ where: { id } });
+    if (!claim) throw new NotFoundException("Submission not found");
+    if (claim.userId === actorId) {
+      throw new ForbiddenException("You cannot review your own submission");
+    }
+
+    // Atomic guard: only one reviewer can move a submission out of PENDING.
+    const res = await this.prisma.impactClaim.updateMany({
+      where: { id, status: "PENDING" },
+      data: {
+        status: dto.decision,
+        reviewedById: actorId,
+        reviewedAt: new Date(),
+        reviewNote: dto.note ?? null,
+      },
+    });
+    if (res.count === 0) {
+      throw new BadRequestException("This submission has already been reviewed");
+    }
+
+    if (dto.decision === "APPROVED") {
+      await this.log(claim.userId, actorId, {
+        type: claim.type,
+        value: claim.value,
+        eventId: claim.eventId ?? undefined,
+        notes: claim.notes ?? undefined,
+      });
+    }
+
+    void this.audit.record({
+      actorId,
+      action: `impact.claim.${dto.decision.toLowerCase()}`,
+      target: id,
+      metadata: { userId: claim.userId },
+    });
+
+    const updated = await this.prisma.impactClaim.findUniqueOrThrow({ where: { id } });
+    return (await this.decorateClaims([updated]))[0]!;
+  }
+
+  private async decorateClaims(
+    rows: {
+      id: string; userId: string; type: ImpactType; value: number; notes: string | null;
+      status: "PENDING" | "APPROVED" | "REJECTED"; reviewNote: string | null;
+      createdAt: Date; reviewedAt: Date | null;
+    }[],
+  ): Promise<ClaimResponse[]> {
+    const ids = [...new Set(rows.map((r) => r.userId))];
+    const users = ids.length
+      ? await this.prisma.user.findMany({
+          where: { id: { in: ids } },
+          select: { id: true, fullName: true },
+        })
+      : [];
+    const names = new Map(users.map((u) => [u.id, u.fullName]));
+    return rows.map((r) => ({
+      id: r.id,
+      userId: r.userId,
+      memberName: names.get(r.userId) ?? "A member",
+      type: r.type,
+      value: r.value,
+      notes: r.notes,
+      status: r.status,
+      reviewNote: r.reviewNote,
+      createdAt: r.createdAt.toISOString(),
+      reviewedAt: r.reviewedAt ? r.reviewedAt.toISOString() : null,
+    }));
   }
 
   /* ─────────────────────────────────────────────────────────── */
