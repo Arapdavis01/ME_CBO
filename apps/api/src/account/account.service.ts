@@ -10,6 +10,7 @@ import { AuditService } from "../audit/audit.service";
 import { PasswordService } from "../auth/password.service";
 import { MfaService } from "../auth/mfa.service";
 import { TokenService } from "../auth/token.service";
+import { EmailService } from "../email/email.service";
 import { AUTH_ERRORS } from "../auth/auth.constants";
 import type { Role } from "@prisma/client";
 import type { ChangePasswordDto, MfaActionDto, UpdateProfileDto } from "./dto/account.dto";
@@ -40,6 +41,7 @@ export class AccountService {
     private readonly passwords: PasswordService,
     private readonly mfa: MfaService,
     private readonly tokens: TokenService,
+    private readonly email: EmailService,
   ) {}
 
   /* ───────── profile ───────── */
@@ -110,6 +112,13 @@ export class AccountService {
       data: { revokedAt: new Date() },
     });
     void this.audit.record({ actorId: userId, actorName: u.fullName, action: "account.password.change" });
+    void this.email.sendNotice(u.email, "Your ME_CBO password was changed", {
+      heading: "Password changed",
+      lines: [
+        `Hello ${u.fullName}, your ME_CBO password was just changed and your other devices were signed out.`,
+        "If this was not you, reset your password straight away and tell your ICT Manager.",
+      ],
+    });
     return { ok: true };
   }
 
@@ -199,6 +208,10 @@ export class AccountService {
       data: { mfaEnabled: false, mfaSecret: null, mfaBackupCodes: [] },
     });
     void this.audit.record({ actorId: u.id, actorName: u.fullName, action: "account.mfa.disable" });
+    void this.email.sendNotice(u.email, "Two-factor authentication was turned off", {
+      heading: "Two-factor turned off",
+      lines: ["Two-factor authentication was turned off on your ME_CBO account.", "If this was not you, reset your password now."],
+    });
     return { ok: true };
   }
 
