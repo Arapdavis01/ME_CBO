@@ -8,6 +8,8 @@ import { TokenService } from "./token.service";
 import { MfaService } from "./mfa.service";
 import { JwtAuthGuard } from "./auth.guard";
 import { RbacGuard } from "./rbac.guard";
+import { AccountController } from "../account/account.controller";
+import { AccountService } from "../account/account.service";
 
 @Module({
   imports: [
@@ -16,12 +18,13 @@ import { RbacGuard } from "./rbac.guard";
       secret: process.env.JWT_ACCESS_SECRET,
     }),
   ],
-  controllers: [AuthController],
+  controllers: [AuthController, AccountController],
   providers: [
     AuthService,
     PasswordService,
     TokenService,
     MfaService,
+    AccountService,
     { provide: APP_GUARD, useClass: JwtAuthGuard },
     { provide: APP_GUARD, useClass: RbacGuard },
   ],
