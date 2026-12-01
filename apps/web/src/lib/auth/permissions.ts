@@ -93,7 +93,8 @@ const ROLES: Record<Role, Permission[]> = {
     "swap:read", "swap:create", "learning:read",
   ],
   ICT_MANAGER: [
-    "events:read", "impact:read", "members:read",
+    "events:read", "events:create", "events:update", "events:delete",
+    "impact:read", "members:read", "members:directory", "members:approve",
     "swap:read", "learning:read", "learning:manage",
     "projects:manage", "announcements:manage",
     "admin:users:manage", "admin:roles:manage", "admin:audit:read", "admin:settings:manage",
