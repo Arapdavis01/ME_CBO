@@ -34,6 +34,7 @@ const ROLE_VALUES = [
   "FINANCE_ADMIN",
   "TEAM_LEAD",
   "MEMBER",
+  "ICT_MANAGER",
 ] as const;
 
 const PHONE_RE = /^\+?[0-9 ()-]{7,20}$/;
@@ -90,6 +91,7 @@ export const CREATABLE_ROLES = [
   "TEAM_LEAD",
   "OPERATIONS_ADMIN",
   "FINANCE_ADMIN",
+  "ICT_MANAGER",
 ] as const;
 
 export class CreateMemberDto {
