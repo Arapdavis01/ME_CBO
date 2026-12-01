@@ -1,23 +1,37 @@
+// apps/web/src/lib/api/admin.api.ts
 import { api } from "./client";
-import type { AdminUser, AuditLogEntry, SystemSettings } from "@/types/admin";
-import type { Role } from "@/lib/auth/permissions";
+
+export type CatalogueGroup = { group: string; items: { key: string; label: string }[] };
+
+export type RoleInfo = {
+  role: string;
+  label: string;
+  permissions: string[];
+  defaults: string[];
+  locked: string[];
+  customised: boolean;
+};
+
+export type RolesResponse = { catalogue: CatalogueGroup[]; roles: RoleInfo[] };
+
+export type AdminUser = {
+  id: string;
+  fullName: string;
+  email: string;
+  role: string;
+  status: "PENDING" | "ACTIVE" | "SUSPENDED";
+  lastLoginAt: string | null;
+  createdAt: string;
+};
 
 export const adminApi = {
-  users: () => api.get<{ items: AdminUser[] }>("/admin/users"),
-  setRole: (id: string, role: Role) =>
-    api.patch<{ user: AdminUser }>(`/admin/users/${id}/role`, { role }),
-  suspend: (id: string) => api.post<{ user: AdminUser }>(`/admin/users/${id}/suspend`),
-  reactivate: (id: string) => api.post<{ user: AdminUser }>(`/admin/users/${id}/reactivate`),
+  roles: () => api.get<RolesResponse>("/admin/roles"),
+  setRole: (role: string, permissions: string[]) =>
+    api.patch<RolesResponse>(`/admin/roles/${role}`, { permissions }),
+  resetRole: (role: string) => api.post<RolesResponse>(`/admin/roles/${role}/reset`),
 
-  auditLogs: (params?: { page?: number; pageSize?: number }) => {
-    const qs = new URLSearchParams();
-    if (params?.page) qs.set("page", String(params.page));
-    if (params?.pageSize) qs.set("pageSize", String(params.pageSize));
-    const q = qs.toString() ? `?${qs.toString()}` : "";
-    return api.get<{ items: AuditLogEntry[]; total: number }>(`/admin/audit-logs${q}`);
-  },
-
-  settings: () => api.get<{ settings: SystemSettings }>("/admin/settings"),
-  updateSettings: (patch: Partial<SystemSettings>) =>
-    api.patch<{ settings: SystemSettings }>("/admin/settings", patch),
+  users: (q = "") =>
+    api.get<{ items: AdminUser[] }>(`/admin/users${q ? `?q=${encodeURIComponent(q)}` : ""}`),
+  updateUser: (id: string, input: { role?: string; status?: "ACTIVE" | "SUSPENDED" }) =>
+    api.patch<{ user: AdminUser }>(`/admin/users/${id}`, input),
 };
