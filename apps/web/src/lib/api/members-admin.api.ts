@@ -1,6 +1,12 @@
+// apps/web/src/lib/api/members-admin.api.ts
 import { api } from "./client";
 
-export type CreatableRole = "MEMBER" | "TEAM_LEAD" | "OPERATIONS_ADMIN" | "FINANCE_ADMIN";
+export type CreatableRole =
+  | "MEMBER"
+  | "TEAM_LEAD"
+  | "OPERATIONS_ADMIN"
+  | "FINANCE_ADMIN"
+  | "ICT_MANAGER";
 
 export type CreateMemberPayload = {
   fullName: string;
