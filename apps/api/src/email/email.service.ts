@@ -9,6 +9,7 @@ type TemplateName =
   | "verify-email"
   | "reset-password"
   | "set-password"
+  | "notice"
   | "donation-receipt"
   | "certificate-delivery";
 
@@ -42,6 +43,7 @@ export class EmailService implements OnModuleInit {
       "verify-email",
       "reset-password",
       "set-password",
+      "notice",
       "donation-receipt",
       "certificate-delivery",
     ];
@@ -99,6 +101,65 @@ export class EmailService implements OnModuleInit {
       to,
       "Welcome to ME_CBO — set your password",
       tpl({ fullName, setPasswordUrl }),
+    );
+  }
+
+  /**
+   * Generic notification (security notices, decisions, announcements).
+   * Never throws: returns false when the email could not be sent, so a mail
+   * problem can never break the action that triggered it.
+   */
+  async sendNotice(
+    to: string,
+    subject: string,
+    opts: { heading: string; lines: string[]; ctaUrl?: string; ctaLabel?: string },
+  ): Promise<boolean> {
+    try {
+      const tpl = this.templates.get("notice");
+      if (!tpl) throw new Error("notice template missing");
+      await this.send(to, subject, tpl(opts));
+      return true;
+    } catch (err) {
+      this.logger.warn(`Notice email not sent to ${to}: ${(err as Error).message}`);
+      return false;
+    }
+  }
+
+  /** Is mail set up, and can we reach the mail server? (no secrets returned) */
+  async status() {
+    const host = process.env.SMTP_HOST ?? "";
+    const configured = Boolean(host && process.env.SMTP_USER && process.env.SMTP_PASS);
+    let verified = false;
+    let error: string | null = null;
+    if (configured) {
+      try {
+        await this.transporter.verify();
+        verified = true;
+      } catch (err) {
+        error = (err as Error).message;
+      }
+    }
+    return {
+      configured,
+      verified,
+      error,
+      host: host || null,
+      port: Number(process.env.SMTP_PORT ?? 587),
+      from: this.from,
+      appOrigin: process.env.APP_ORIGIN?.split(",")[0]?.trim() || null,
+    };
+  }
+
+  async sendTest(to: string): Promise<void> {
+    const tpl = this.templates.get("notice");
+    if (!tpl) throw new Error("notice template missing");
+    await this.send(
+      to,
+      "ME_CBO test email",
+      tpl({
+        heading: "Email is working",
+        lines: ["This is a test message from the ME_CBO system.", "If you can read this, members will receive their notifications."],
+      }),
     );
   }
 
