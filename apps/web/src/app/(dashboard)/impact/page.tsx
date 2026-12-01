@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { useMyImpact, useClubImpact, useImpactHistory, useBadges } from "@/hooks/useImpact";
 import { useAuth } from "@/hooks/useAuth";
+import { usePermissions } from "@/hooks/usePermissions";
 import { ImpactStatCard } from "@/components/impact/ImpactStatCard";
 import { ImpactBarChart } from "@/components/impact/ImpactBarChart";
 import { BadgeGrid } from "@/components/impact/BadgeGrid";
@@ -22,6 +23,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
 
 export default function ImpactPage() {
   const { user } = useAuth();
+  const { can } = usePermissions();
   const { data: mine, isLoading: loadingMine } = useMyImpact();
   const { data: club } = useClubImpact();
   const { data: history } = useImpactHistory(6);
@@ -88,7 +90,7 @@ export default function ImpactPage() {
             <ImpactBarChart data={history} series={series} />
           ) : (
             <p className="py-6 text-center text-sm text-[var(--fg-muted)]">
-              Your first chart appears after your first logged event.
+              Your first chart appears after your first approved activity.
             </p>
           )}
         </CardBody>
@@ -103,7 +105,7 @@ export default function ImpactPage() {
             <BadgeGrid badges={badges} />
           ) : (
             <p className="py-6 text-center text-sm text-[var(--fg-muted)]">
-              Log your first event to unlock your first badge.
+              Get your first activity approved to unlock your first badge.
             </p>
           )}
         </CardBody>
@@ -128,9 +130,21 @@ export default function ImpactPage() {
         <Link href="/impact/certificates">
           <Button fullWidth size="lg">My certificates</Button>
         </Link>
-        <Link href="/events">
-          <Button variant="outline" fullWidth size="lg">Log new impact</Button>
-        </Link>
+        {can("impact:log") && (
+          <Link href="/impact/submit">
+            <Button variant="outline" fullWidth size="lg">Submit my activity</Button>
+          </Link>
+        )}
+        {can("impact:record") && (
+          <>
+            <Link href="/impact/review">
+              <Button variant="secondary" fullWidth size="lg">Review submissions</Button>
+            </Link>
+            <Link href="/impact/record">
+              <Button variant="secondary" fullWidth size="lg">Record for a member</Button>
+            </Link>
+          </>
+        )}
       </div>
     </div>
   );
