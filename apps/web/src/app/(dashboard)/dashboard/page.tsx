@@ -138,9 +138,17 @@ export default function DashboardPage() {
                 <p className="text-xs text-[var(--fg-subtle)]">By you, in the last 30 days</p>
               </div>
             </div>
-            <Link href="/impact/record">
-              <Button size="sm">Record impact</Button>
-            </Link>
+            <div className="flex flex-wrap gap-2">
+              <Link href="/impact/review">
+                <Button size="sm" variant="outline">
+                  Review submissions
+                  {data.fieldwork.pendingClaims > 0 ? ` (${data.fieldwork.pendingClaims})` : ""}
+                </Button>
+              </Link>
+              <Link href="/impact/record">
+                <Button size="sm">Record impact</Button>
+              </Link>
+            </div>
           </CardBody>
         </Card>
       )}
@@ -191,6 +199,13 @@ export default function DashboardPage() {
             {can("impact:record") && (
               <Link href="/impact/record">
                 <Button fullWidth>Record impact</Button>
+              </Link>
+            )}
+            {can("impact:log") && (
+              <Link href="/impact/submit">
+                <Button variant={can("impact:record") ? "secondary" : "primary"} fullWidth>
+                  Submit my activity
+                </Button>
               </Link>
             )}
             {can("events:create") && (
