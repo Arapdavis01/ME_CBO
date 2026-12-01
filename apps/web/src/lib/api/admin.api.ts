@@ -24,7 +24,18 @@ export type AdminUser = {
   createdAt: string;
 };
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export type AuditLogsResponse = any;
+
 export const adminApi = {
+  auditLogs: (params: { page?: number; pageSize?: number } = {}): Promise<AuditLogsResponse> => {
+    const qs = new URLSearchParams();
+    if (params.page) qs.set("page", String(params.page));
+    if (params.pageSize) qs.set("pageSize", String(params.pageSize));
+    const q = qs.toString();
+    return api.get<AuditLogsResponse>(`/admin/audit-logs${q ? `?${q}` : ""}`);
+  },
+
   roles: () => api.get<RolesResponse>("/admin/roles"),
   setRole: (role: string, permissions: string[]) =>
     api.patch<RolesResponse>(`/admin/roles/${role}`, { permissions }),
