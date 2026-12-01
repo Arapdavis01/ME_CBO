@@ -35,3 +35,11 @@ export class ListUsersDto {
   @MaxLength(80)
   q?: string;
 }
+
+export const RECOVERY_ACTIONS = ["reset-link", "reset-mfa", "unlock", "sign-out", "resend-invite"] as const;
+export type RecoveryAction = (typeof RECOVERY_ACTIONS)[number];
+
+export class RecoveryDto {
+  @IsIn(RECOVERY_ACTIONS as unknown as string[])
+  action!: RecoveryAction;
+}
