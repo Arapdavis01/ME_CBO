@@ -239,6 +239,13 @@ export class AdminService {
           data: { mfaEnabled: false, mfaSecret: null, mfaBackupCodes: [] },
         });
         await revokeSessions();
+        void this.email.sendNotice(target.email, "Your two-factor sign-in was reset", {
+          heading: "Two-factor reset",
+          lines: [
+            "An administrator reset the two-factor authentication on your ME_CBO account and signed you out.",
+            "Sign in again and set up two-factor with your authenticator app. If you did not ask for this, contact your ICT Manager.",
+          ],
+        });
         message = "Two-factor was reset and the person was signed out. They set it up again at next sign-in.";
         break;
       }
@@ -253,6 +260,12 @@ export class AdminService {
       }
       case "sign-out": {
         const r = await revokeSessions();
+        if (r.count) {
+          void this.email.sendNotice(target.email, "You were signed out of ME_CBO", {
+            heading: "Signed out of all devices",
+            lines: ["An administrator signed your account out of every device. Sign in again to continue."],
+          });
+        }
         message = r.count ? "Signed out of every device." : "They had no active sessions.";
         break;
       }
