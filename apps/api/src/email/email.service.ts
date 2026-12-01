@@ -13,6 +13,14 @@ type TemplateName =
   | "donation-receipt"
   | "certificate-delivery";
 
+const NOTICE_FALLBACK = `<!doctype html><html><body style="margin:0;padding:24px;background:#f8fafc;font-family:system-ui,-apple-system,sans-serif;">
+<div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden;">
+<div style="background:#14532d;padding:24px 32px;color:#ffffff;"><h1 style="margin:0;font-size:20px;">Mosoriot Environmental CBO</h1></div>
+<div style="padding:32px;"><h2 style="margin:0 0 12px;font-size:22px;color:#0f172a;">{{heading}}</h2>
+{{#each lines}}<p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#475569;">{{this}}</p>{{/each}}
+{{#if ctaUrl}}<p style="margin:8px 0 24px;"><a href="{{ctaUrl}}" style="display:inline-block;background:#d97706;color:#ffffff;font-weight:700;padding:12px 24px;border-radius:8px;text-decoration:none;">{{#if ctaLabel}}{{ctaLabel}}{{else}}Open ME_CBO{{/if}}</a></p>{{/if}}
+<p style="margin:0;font-size:13px;color:#64748b;">You are receiving this because you have an account with Mosoriot Environmental CBO.</p></div></div></body></html>`;
+
 @Injectable()
 export class EmailService implements OnModuleInit {
   private readonly logger = new Logger(EmailService.name);
@@ -38,7 +46,13 @@ export class EmailService implements OnModuleInit {
         : undefined,
     });
 
-    const dir = path.join(__dirname, "templates");
+    // The build copies the .hbs files next to this file; if that ever fails, look in the source folder.
+    const dirs = [
+      path.join(__dirname, "templates"),
+      path.join(process.cwd(), "dist", "email", "templates"),
+      path.join(process.cwd(), "src", "email", "templates"),
+      path.join(process.cwd(), "apps", "api", "src", "email", "templates"),
+    ];
     const names: TemplateName[] = [
       "verify-email",
       "reset-password",
@@ -48,12 +62,15 @@ export class EmailService implements OnModuleInit {
       "certificate-delivery",
     ];
     for (const name of names) {
-      const p = path.join(dir, `${name}.hbs`);
-      if (fs.existsSync(p)) {
-        const src = fs.readFileSync(p, "utf8");
-        this.templates.set(name, Handlebars.compile(src));
+      const found = dirs.map((d) => path.join(d, `${name}.hbs`)).find((p) => fs.existsSync(p));
+      if (found) {
+        this.templates.set(name, Handlebars.compile(fs.readFileSync(found, "utf8")));
+      } else if (name === "notice") {
+        // Built in, so security notices and the test email can never fail on a missing file.
+        this.templates.set(name, Handlebars.compile(NOTICE_FALLBACK));
+        this.logger.warn("notice.hbs not found; using the built-in version");
       } else {
-        this.logger.warn(`Template not found: ${p}`);
+        this.logger.warn(`Template not found: ${name}.hbs (searched ${dirs.join(", ")})`);
       }
     }
 
