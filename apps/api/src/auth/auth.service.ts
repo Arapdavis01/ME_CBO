@@ -25,7 +25,7 @@ const MFA_SETUP_TTL = 10 * 60; // 10 minutes
 const MFA_SETUP_MAX_ATTEMPTS = 5;
 
 /** Roles that MUST have two-factor authentication enabled. */
-const MFA_REQUIRED_ROLES: Role[] = ["SUPER_ADMIN", "OPERATIONS_ADMIN", "FINANCE_ADMIN"];
+const MFA_REQUIRED_ROLES: Role[] = ["SUPER_ADMIN", "OPERATIONS_ADMIN", "FINANCE_ADMIN","ICT_MANAGER"];
 
 export type SafeUser = {
   id: string;
