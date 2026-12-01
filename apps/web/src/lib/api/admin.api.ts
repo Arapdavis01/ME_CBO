@@ -27,9 +27,9 @@ export type AdminUser = {
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export type AuditEntry = {
   id: string;
-  action?: string;
+  action: string;
   target?: string | null;
-  createdAt?: string;
+  createdAt: string;
   actorId?: string | null;
   actor?: any;
   meta?: any;
