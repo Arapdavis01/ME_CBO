@@ -14,7 +14,6 @@ import { StorageModule } from "./storage/storage.module";
 
 /* ─── Feature modules ────────────────────────────────────────────── */
 import { AuthModule } from "./auth/auth.module";
-import { UsersModule } from "./users/users.module";
 import { MembersModule } from "./members/members.module";
 import { EventsModule } from "./events/events.module";
 import { ImpactModule } from "./impact/impact.module";
@@ -56,7 +55,6 @@ import { LoggingInterceptor } from "./common/interceptors/logging.interceptor";
 
     /* ─── Domain modules ──────────────────────────────────────── */
     AuthModule,
-    UsersModule,
     MembersModule,
     EventsModule,
     ImpactModule,
