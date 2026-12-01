@@ -4,7 +4,10 @@ import { AdminService } from "./admin.service";
 import { ListUsersDto, RecoveryDto, SetRolePermissionsDto, UpdateUserDto } from "./dto/admin.dto";
 import { RequirePermissions } from "../auth/decorators/permissions.decorator";
 import { CurrentUser } from "../auth/decorators/current-user.decorator";
+import { EmailService } from "../email/email.service";
+import { IsEmail } from "class-validator";
 import type { AccessClaims } from "../auth/token.service";
+import { AuditService } from "../audit/audit.service";
 import { permissionsFor } from "../auth/permissions";
 
 @ApiTags("admin")
@@ -61,6 +64,40 @@ export class AdminController {
     @CurrentUser() claims: AccessClaims,
   ) {
     return this.admin.recover(id, dto.action, { sub: claims.sub, role: claims.role });
+  }
+}
+
+class TestEmailDto {
+  @IsEmail()
+  to!: string;
+}
+
+@ApiTags("admin")
+@ApiCookieAuth("me_access")
+@Controller("admin/email")
+export class AdminEmailController {
+  constructor(
+    private readonly email: EmailService,
+    private readonly audit: AuditService,
+  ) {}
+
+  @Get("status")
+  @RequirePermissions("admin:settings:manage")
+  status() {
+    return this.email.status();
+  }
+
+  @Post("test")
+  @HttpCode(200)
+  @RequirePermissions("admin:settings:manage")
+  async test(@Body() dto: TestEmailDto, @CurrentUser() claims: AccessClaims) {
+    try {
+      await this.email.sendTest(dto.to);
+      void this.audit.record({ actorId: claims.sub, action: "admin.email.test", target: dto.to });
+      return { ok: true, message: `Test email sent to ${dto.to}.` };
+    } catch (err) {
+      return { ok: false, message: `Could not send: ${(err as Error).message}` };
+    }
   }
 }
 
