@@ -57,6 +57,11 @@ export class EmailService implements OnModuleInit {
       }
     }
 
+    if (this.useApi) {
+      this.logger.log("Email: sending through the Resend HTTPS API");
+      return;
+    }
+
     // Do not block start-up on the mail server.
     void this.transporter
       .verify()
@@ -66,6 +71,15 @@ export class EmailService implements OnModuleInit {
       );
   }
 
+  /**
+   * Render's free plan blocks outbound SMTP ports (25, 465, 587), so when
+   * RESEND_API_KEY is set we send over HTTPS (port 443) through Resend's API.
+   * Without it we fall back to SMTP (works locally and on paid hosting).
+   */
+  private get useApi(): boolean {
+    return Boolean(process.env.RESEND_API_KEY);
+  }
+
   private async send(
     to: string,
     subject: string,
@@ -73,7 +87,38 @@ export class EmailService implements OnModuleInit {
     attachments?: Array<{ filename: string; content: Buffer | string; contentType?: string }>,
   ): Promise<void> {
     try {
-      await this.transporter.sendMail({ from: this.from, to, subject, html, attachments });
+      if (this.useApi) {
+        const res = await fetch("https://api.resend.com/emails", {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            from: this.from,
+            to: [to],
+            subject,
+            html,
+            ...(attachments?.length
+              ? {
+                  attachments: attachments.map((a) => ({
+                    filename: a.filename,
+                    content: Buffer.isBuffer(a.content)
+                      ? a.content.toString("base64")
+                      : Buffer.from(a.content).toString("base64"),
+                  })),
+                }
+              : {}),
+          }),
+          signal: AbortSignal.timeout(15_000),
+        });
+        if (!res.ok) {
+          const body = (await res.json().catch(() => ({}))) as { message?: string };
+          throw new Error(body.message ?? `Resend answered ${res.status}`);
+        }
+      } else {
+        await this.transporter.sendMail({ from: this.from, to, subject, html, attachments });
+      }
       this.logger.log(`Email sent → ${to} — "${subject}"`);
     } catch (err) {
       this.logger.error(`Email send failed → ${to}: ${(err as Error).message}`);
@@ -125,8 +170,31 @@ export class EmailService implements OnModuleInit {
     }
   }
 
-  /** Is mail set up, and can we reach the mail server? (no secrets returned) */
+  /** Is mail set up, and can we reach the mail service? (no secrets returned) */
   async status() {
+    const base = {
+      from: this.from,
+      appOrigin: process.env.APP_ORIGIN?.split(",")[0]?.trim() || null,
+    };
+
+    if (this.useApi) {
+      let verified = false;
+      let error: string | null = null;
+      try {
+        const res = await fetch("https://api.resend.com/domains", {
+          headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}` },
+          signal: AbortSignal.timeout(10_000),
+        });
+        const body = (await res.json().catch(() => ({}))) as { name?: string; message?: string };
+        // A sending-only key is "restricted" for this call, which still proves the key is valid.
+        verified = res.ok || body.name === "restricted_api_key";
+        if (!verified) error = body.message ?? `Resend answered ${res.status}`;
+      } catch (err) {
+        error = (err as Error).message;
+      }
+      return { ...base, configured: true, verified, error, host: "api.resend.com (HTTPS)", port: 443 };
+    }
+
     const host = process.env.SMTP_HOST ?? "";
     const configured = Boolean(host && process.env.SMTP_USER && process.env.SMTP_PASS);
     let verified = false;
@@ -139,15 +207,7 @@ export class EmailService implements OnModuleInit {
         error = (err as Error).message;
       }
     }
-    return {
-      configured,
-      verified,
-      error,
-      host: host || null,
-      port: Number(process.env.SMTP_PORT ?? 587),
-      from: this.from,
-      appOrigin: process.env.APP_ORIGIN?.split(",")[0]?.trim() || null,
-    };
+    return { ...base, configured, verified, error, host: host || null, port: Number(process.env.SMTP_PORT ?? 587) };
   }
 
   async sendTest(to: string): Promise<void> {
