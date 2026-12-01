@@ -24,8 +24,26 @@ export type AdminUser = {
   createdAt: string;
 };
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export type AuditLogsResponse = any;
+/* eslint-disable @typescript-eslint/no-explicit-any */
+export type AuditEntry = {
+  id: string;
+  action?: string;
+  target?: string | null;
+  createdAt?: string;
+  actorId?: string | null;
+  actor?: any;
+  meta?: any;
+  [key: string]: any;
+};
+export type AuditLogsResponse = {
+  items: AuditEntry[];
+  total?: number;
+  page?: number;
+  pageSize?: number;
+  totalPages?: number;
+  [key: string]: any;
+};
+/* eslint-enable @typescript-eslint/no-explicit-any */
 
 export const adminApi = {
   auditLogs: (params: { page?: number; pageSize?: number } = {}): Promise<AuditLogsResponse> => {
