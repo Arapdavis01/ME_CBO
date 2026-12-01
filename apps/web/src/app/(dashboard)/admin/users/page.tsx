@@ -1,82 +1,198 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { adminApi } from "@/lib/api/admin.api";
-import { Card, CardBody } from "@/components/ui/Card";
+import { Lock, RotateCcw, Save, ShieldAlert } from "lucide-react";
+import { adminApi, type RoleInfo } from "@/lib/api/admin.api";
+import { ApiError } from "@/lib/api/client";
+import { usePermissions } from "@/hooks/usePermissions";
+import { Button } from "@/components/ui/Button";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { Badge } from "@/components/ui/Badge";
-import type { Role } from "@/lib/auth/permissions";
-import { roleLabel } from "@/lib/auth/permissions";
-import { formatDate } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 
-const ROLES: Role[] = ["SUPER_ADMIN", "OPERATIONS_ADMIN", "FINANCE_ADMIN", "TEAM_LEAD", "MEMBER"];
-
-export default function AdminUsersPage() {
+export default function RolesPage() {
+  const { can } = usePermissions();
   const qc = useQueryClient();
+  const allowed = can("admin:roles:manage");
+
   const { data, isLoading } = useQuery({
-    queryKey: ["admin", "users"],
-    queryFn: async () => (await adminApi.users()).items,
+    queryKey: ["admin", "roles"],
+    queryFn: adminApi.roles,
+    enabled: allowed,
   });
-  const [search, setSearch] = useState("");
 
-  const filtered = useMemo(() => {
-    if (!data) return [];
-    const q = search.trim().toLowerCase();
-    return q ? data.filter((u) => u.fullName.toLowerCase().includes(q) || u.email.toLowerCase().includes(q)) : data;
-  }, [data, search]);
+  const [selected, setSelected] = useState<string>("");
+  const [draft, setDraft] = useState<Set<string>>(new Set());
 
-  const setRole = useMutation({
-    mutationFn: ({ id, role }: { id: string; role: Role }) => adminApi.setRole(id, role),
-    onSuccess: () => {
-      toast.success("Role updated.");
-      void qc.invalidateQueries({ queryKey: ["admin", "users"] });
+  const current: RoleInfo | undefined = useMemo(
+    () => data?.roles.find((r) => r.role === selected) ?? data?.roles[0],
+    [data, selected],
+  );
+
+  // Load the chosen role's permissions into the editor.
+  useEffect(() => {
+    if (current) setDraft(new Set(current.permissions));
+  }, [current?.role, data]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const dirty = useMemo(() => {
+    if (!current) return false;
+    const a = [...draft].sort().join("|");
+    const b = [...current.permissions].sort().join("|");
+    return a !== b;
+  }, [draft, current]);
+
+  const onDone = async () => {
+    await qc.invalidateQueries({ queryKey: ["admin", "roles"] });
+    await qc.invalidateQueries({ queryKey: ["access"] });
+  };
+
+  const save = useMutation({
+    mutationFn: () => adminApi.setRole(current!.role, [...draft]),
+    onSuccess: async () => {
+      toast.success(`Permissions saved for ${current?.label}.`);
+      await onDone();
     },
+    onError: (e) => toast.error(e instanceof ApiError ? e.message : "Could not save."),
   });
+  const reset = useMutation({
+    mutationFn: () => adminApi.resetRole(current!.role),
+    onSuccess: async () => {
+      toast.success(`${current?.label} is back to the built-in permissions.`);
+      await onDone();
+    },
+    onError: (e) => toast.error(e instanceof ApiError ? e.message : "Could not reset."),
+  });
+
+  if (!allowed) {
+    return (
+      <div className="mx-auto max-w-xl py-10 text-center">
+        <ShieldAlert className="mx-auto h-10 w-10 text-[var(--fg-subtle)]" aria-hidden />
+        <h1 className="mt-3 text-xl font-semibold">Not allowed</h1>
+        <p className="mt-1 text-sm text-[var(--fg-muted)]">
+          Only the ICT Manager can change roles and permissions.
+        </p>
+      </div>
+    );
+  }
+
+  const toggle = (key: string) =>
+    setDraft((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
 
   return (
     <div className="container-mobile py-5 sm:py-8">
-      <h1 className="text-[var(--fg)]">Users</h1>
-      <div className="mt-3">
-        <input
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search name or email…"
-          className="w-full min-h-[44px] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-elevated)] px-3 py-2.5 text-[16px] text-[var(--fg)] focus:border-[var(--accent)] focus-ring"
-        />
-      </div>
+      <h1 className="text-[var(--fg)]">Roles &amp; permissions</h1>
+      <p className="mt-1 text-sm text-[var(--fg-muted)]">
+        Choose what each role can see and do. Changes apply to everyone who holds that role.
+        People may need to refresh their page to see the new menus.
+      </p>
 
-      {isLoading ? (
-        <div className="mt-4 space-y-2">{Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-24" />)}</div>
+      {isLoading || !data || !current ? (
+        <div className="mt-4 space-y-3">
+          <Skeleton className="h-10" />
+          <Skeleton className="h-64" />
+        </div>
       ) : (
-        <ul className="mt-4 space-y-2">
-          {filtered.map((u) => (
-            <li key={u.id} className="rounded-card border border-[var(--border)] bg-[var(--bg-elevated)] p-3">
-              <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold text-[var(--fg)]">{u.fullName}</p>
-                  <p className="truncate text-xs text-[var(--fg-subtle)]">{u.email}</p>
-                  <p className="text-xs text-[var(--fg-subtle)]">Joined {formatDate(u.createdAt)}</p>
-                </div>
-                <div className="flex shrink-0 flex-col items-end gap-1">
-                  <Badge tone={u.status === "ACTIVE" ? "success" : "danger"}>{u.status.toLowerCase()}</Badge>
-                  {u.mfaEnabled ? <Badge tone="primary">MFA</Badge> : <Badge tone="warning">No MFA</Badge>}
-                </div>
-              </div>
-              <div className="mt-2">
-                <label className="text-xs text-[var(--fg-subtle)]">Role</label>
-                <select
-                  value={u.role}
-                  onChange={(e) => setRole.mutate({ id: u.id, role: e.target.value as Role })}
-                  className="mt-1 w-full min-h-[40px] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-elevated)] px-3 py-2 text-sm text-[var(--fg)] focus:border-[var(--accent)] focus-ring"
+        <>
+          <div className="-mx-4 mt-4 overflow-x-auto px-4 scrollbar-none">
+            <div className="flex gap-2">
+              {data.roles.map((r) => (
+                <button
+                  key={r.role}
+                  type="button"
+                  onClick={() => setSelected(r.role)}
+                  className={cn(
+                    "min-h-[40px] shrink-0 rounded-full border px-4 py-1.5 text-sm font-medium focus-ring",
+                    r.role === current.role
+                      ? "border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-fg)]"
+                      : "border-[var(--border)] bg-[var(--bg-elevated)] text-[var(--fg-muted)]",
+                  )}
                 >
-                  {ROLES.map((r) => <option key={r} value={r}>{roleLabel[r]}</option>)}
-                </select>
-              </div>
-            </li>
-          ))}
-        </ul>
+                  {r.label}
+                  {r.customised ? " •" : ""}
+                </button>
+              ))}
+            </div>
+          </div>
+          <p className="mt-2 text-xs text-[var(--fg-subtle)]">
+            A dot • means this role has been changed from the built-in settings.
+          </p>
+
+          <div className="mt-4 space-y-4">
+            {data.catalogue.map((g) => (
+              <fieldset key={g.group} className="rounded-xl border border-[var(--border)] p-4">
+                <legend className="px-1 text-sm font-semibold text-[var(--fg)]">{g.group}</legend>
+                <ul className="grid gap-2 sm:grid-cols-2">
+                  {g.items.map((it) => {
+                    const locked = current.locked.includes(it.key);
+                    const checked = draft.has(it.key) || locked;
+                    const isDefault = current.defaults.includes(it.key);
+                    return (
+                      <li key={it.key}>
+                        <label
+                          className={cn(
+                            "flex min-h-[44px] items-start gap-2 rounded-lg px-2 py-2 text-sm",
+                            locked ? "opacity-70" : "cursor-pointer hover:bg-[var(--bg-muted)]",
+                          )}
+                        >
+                          <input
+                            type="checkbox"
+                            className="mt-0.5 h-4 w-4"
+                            checked={checked}
+                            disabled={locked}
+                            onChange={() => toggle(it.key)}
+                          />
+                          <span className="min-w-0">
+                            <span className="block text-[var(--fg)]">
+                              {it.label}
+                              {locked && (
+                                <Lock className="ml-1 inline h-3 w-3 text-[var(--fg-subtle)]" aria-label="Always on" />
+                              )}
+                            </span>
+                            {checked !== isDefault && !locked && (
+                              <span className="text-[11px] text-[var(--primary)]">
+                                {checked ? "Added to this role" : "Removed from this role"}
+                              </span>
+                            )}
+                          </span>
+                        </label>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </fieldset>
+            ))}
+          </div>
+
+          <div className="sticky bottom-0 mt-4 flex flex-wrap items-center gap-2 border-t border-[var(--border)] bg-[var(--bg)] py-3">
+            <Button onClick={() => save.mutate()} loading={save.isPending} disabled={!dirty || save.isPending}>
+              <Save className="h-4 w-4" /> Save changes
+            </Button>
+            <Button
+              variant="outline"
+              disabled={!dirty}
+              onClick={() => setDraft(new Set(current.permissions))}
+            >
+              Undo
+            </Button>
+            <Button
+              variant="outline"
+              loading={reset.isPending}
+              disabled={!current.customised || reset.isPending}
+              onClick={() => {
+                if (confirm(`Reset ${current.label} to the built-in permissions?`)) reset.mutate();
+              }}
+            >
+              <RotateCcw className="h-4 w-4" /> Reset to built-in
+            </Button>
+            {dirty && <span className="text-xs text-[var(--fg-muted)]">You have unsaved changes.</span>}
+          </div>
+        </>
       )}
     </div>
   );
