@@ -227,7 +227,8 @@ function MfaCard({ enabled, required, codesLeft }: { enabled: boolean; required:
                 onSubmit={(e) => {
                   e.preventDefault();
                   if (!pw || code.trim().length < 6) return;
-                  (action === "codes" ? newCodes : disable).mutate();
+                  if (action === "codes") newCodes.mutate();
+                  else disable.mutate();
                 }}
               >
                 <p className="text-[var(--fg)]">
