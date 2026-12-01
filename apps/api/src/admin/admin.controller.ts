@@ -1,7 +1,7 @@
 import { Body, Controller, Get, HttpCode, Param, Patch, Post, Query } from "@nestjs/common";
 import { ApiCookieAuth, ApiTags } from "@nestjs/swagger";
 import { AdminService } from "./admin.service";
-import { ListUsersDto, SetRolePermissionsDto, UpdateUserDto } from "./dto/admin.dto";
+import { ListUsersDto, RecoveryDto, SetRolePermissionsDto, UpdateUserDto } from "./dto/admin.dto";
 import { RequirePermissions } from "../auth/decorators/permissions.decorator";
 import { CurrentUser } from "../auth/decorators/current-user.decorator";
 import type { AccessClaims } from "../auth/token.service";
@@ -50,6 +50,17 @@ export class AdminController {
     @CurrentUser() claims: AccessClaims,
   ) {
     return { user: await this.admin.updateUser(id, dto, { sub: claims.sub, role: claims.role }) };
+  }
+
+  @Post("users/:id/recovery")
+  @HttpCode(200)
+  @RequirePermissions("admin:users:manage")
+  recover(
+    @Param("id") id: string,
+    @Body() dto: RecoveryDto,
+    @CurrentUser() claims: AccessClaims,
+  ) {
+    return this.admin.recover(id, dto.action, { sub: claims.sub, role: claims.role });
   }
 }
 
