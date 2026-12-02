@@ -16,6 +16,7 @@ import {
   Briefcase,
   Megaphone,
   Mail,
+  ScanLine,
   ShieldCheck,
   UserCog,
   X,
@@ -43,6 +44,7 @@ type Item = {
 const items: Item[] = [
   { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
   { label: "Events", href: "/events", icon: CalendarDays, permission: "events:read" },
+  { label: "Scan check-in", href: "/check-in", icon: ScanLine, permission: "events:checkin" },
   { label: "Impact", href: "/impact", icon: Leaf, permission: "impact:read" },
   { label: "Members", href: "/members", icon: Users, permission: "members:read" },
   { label: "Inventory", href: "/inventory", icon: Package, permission: "inventory:read" },
