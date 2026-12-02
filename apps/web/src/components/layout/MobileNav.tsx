@@ -6,6 +6,7 @@ import {
   Home,
   CalendarDays,
   Leaf,
+  ScanLine,
   Users,
   UserCircle,
 } from "lucide-react";
@@ -14,6 +15,7 @@ import { cn } from "@/lib/utils";
 const items = [
   { label: "Home", href: "/dashboard", icon: Home },
   { label: "Events", href: "/events", icon: CalendarDays },
+  { label: "Scan", href: "/check-in", icon: ScanLine },
   { label: "Impact", href: "/impact", icon: Leaf },
   { label: "Members", href: "/members", icon: Users },
   { label: "Profile", href: "/profile", icon: UserCircle },
