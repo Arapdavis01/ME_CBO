@@ -10,10 +10,31 @@ export type CheckinCodeInfo = {
 
 export type AttendanceInfo = {
   total: number;
-  items: { userId: string; fullName: string; location: string | null; checkedAt: string; method: string }[];
+  members: number;
+  guests: number;
+  items: {
+    id: string;
+    kind: "member" | "guest";
+    fullName: string;
+    location: string | null;
+    phone: string | null;
+    checkedAt: string;
+  }[];
+};
+
+export type CheckinInfo = {
+  id: string;
+  title: string;
+  location: string;
+  startsAt: string;
+  status: string;
+  open: boolean;
 };
 
 export const eventsApi = {
+  checkinInfo: (id: string) => api.get<CheckinInfo>(`/events/${id}/checkin-info`),
+  guestCheckin: (id: string, body: { code: string; fullName: string; phone: string; location?: string }) =>
+    api.post<{ alreadyCheckedIn: boolean }>(`/events/${id}/guest-checkin`, body),
   checkinCode: (id: string) => api.get<CheckinCodeInfo>(`/events/${id}/checkin-code`),
   regenerateCode: (id: string) => api.post<CheckinCodeInfo>(`/events/${id}/checkin-code/regenerate`),
   attendance: (id: string) => api.get<AttendanceInfo>(`/events/${id}/attendance`),
