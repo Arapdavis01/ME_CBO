@@ -105,6 +105,25 @@ export class EventsController {
     return this.events.checkIn(id, dto.token, claims.sub);
   }
 
+  @Get(":id/checkin-code")
+  @RequirePermissions("events:update")
+  @ApiOperation({ summary: "Check-in code and QR for the poster (organisers)" })
+  checkinCode(@Param("id") id: string) {
+    return this.events.getCheckinCode(id);
+  }
+
+  @Post(":id/checkin-code/regenerate")
+  @RequirePermissions("events:update")
+  regenerateCode(@Param("id") id: string, @CurrentUser() claims: AccessClaims) {
+    return this.events.regenerateCheckinCode(id, claims.sub);
+  }
+
+  @Get(":id/attendance")
+  @RequirePermissions("events:update")
+  attendance(@Param("id") id: string) {
+    return this.events.attendance(id);
+  }
+
   /* ─────────────────────────────────────────────────────────── */
   /*  Proof of work                                             */
   /* ─────────────────────────────────────────────────────────── */
