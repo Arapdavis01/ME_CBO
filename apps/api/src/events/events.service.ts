@@ -17,6 +17,7 @@ import type {
   EventResponse,
 } from "./dto/event.dto";
 import { randomBytes } from "node:crypto";
+import * as qrcode from "qrcode";
 
 @Injectable()
 export class EventsService {
@@ -232,10 +233,21 @@ export class EventsService {
   ): Promise<{ alreadyCheckedIn: boolean }> {
     const event = await this.prisma.event.findUnique({
       where: { id: eventId },
-      select: { id: true, checkInCode: true, status: true },
+      select: { id: true, checkInCode: true, status: true, startsAt: true, endsAt: true },
     });
     if (!event) throw new NotFoundException("Event not found");
     if (event.status === "CANCELLED") throw new BadRequestException("Event cancelled");
+    if (event.status === "DRAFT") throw new BadRequestException("This event is not open yet");
+
+    // Check-in opens 2 hours before the start and closes 6 hours after the end.
+    const now = Date.now();
+    if (now < event.startsAt.getTime() - 2 * 3600_000) {
+      throw new BadRequestException("Check-in has not opened yet. It opens 2 hours before the event.");
+    }
+    if (now > event.endsAt.getTime() + 6 * 3600_000) {
+      throw new BadRequestException("Check-in for this event has closed.");
+    }
+
     if (token.trim().toUpperCase() !== event.checkInCode.toUpperCase()) {
       throw new BadRequestException("Invalid check-in code");
     }
@@ -245,15 +257,79 @@ export class EventsService {
     });
     if (existing) return { alreadyCheckedIn: true };
 
-    await this.prisma.checkIn.create({
-      data: { eventId, userId, method: "code" },
-    });
-    void this.audit.record({
-      actorId: userId,
-      action: "events.checkin",
-      target: eventId,
-    });
+    await this.prisma.$transaction([
+      this.prisma.checkIn.create({ data: { eventId, userId, method: "code" } }),
+      // Counts towards "Events attended" on the dashboard.
+      this.prisma.impactLog.create({
+        data: { userId, eventId, type: "EVENT_ATTENDED", value: 1, notes: "Checked in", createdById: userId },
+      }),
+    ]);
+    void this.audit.record({ actorId: userId, action: "events.checkin", target: eventId });
     return { alreadyCheckedIn: false };
+  }
+
+  /* ─────────────────────────────────────────────────────────── */
+  /*  Organiser tools: code, QR, attendance                      */
+  /* ─────────────────────────────────────────────────────────── */
+  private checkinUrl(eventId: string, code: string): string {
+    const site = process.env.APP_ORIGIN?.split(",")[0]?.trim().replace(/\/+$/, "") ?? "http://localhost:3000";
+    return `${site}/events/${eventId}/checkin?code=${encodeURIComponent(code)}`;
+  }
+
+  async getCheckinCode(eventId: string) {
+    const e = await this.prisma.event.findUnique({
+      where: { id: eventId },
+      select: { id: true, title: true, location: true, startsAt: true, endsAt: true, checkInCode: true, status: true },
+    });
+    if (!e) throw new NotFoundException("Event not found");
+    const url = this.checkinUrl(e.id, e.checkInCode);
+    const qrDataUrl = await qrcode.toDataURL(url, { width: 640, margin: 1, errorCorrectionLevel: "M" });
+    return {
+      code: e.checkInCode,
+      url,
+      qrDataUrl,
+      event: {
+        id: e.id,
+        title: e.title,
+        location: e.location,
+        startsAt: e.startsAt.toISOString(),
+        endsAt: e.endsAt.toISOString(),
+        status: e.status,
+      },
+    };
+  }
+
+  /** New code (and QR) if the old one was shared too widely. Earlier check-ins stay. */
+  async regenerateCheckinCode(eventId: string, actorId: string) {
+    const exists = await this.prisma.event.findUnique({ where: { id: eventId }, select: { id: true } });
+    if (!exists) throw new NotFoundException("Event not found");
+    const code = await this.generateUniqueCheckInCode();
+    await this.prisma.event.update({ where: { id: eventId }, data: { checkInCode: code } });
+    void this.audit.record({ actorId, action: "events.checkin_code.regenerate", target: eventId });
+    return this.getCheckinCode(eventId);
+  }
+
+  async attendance(eventId: string) {
+    const rows = await this.prisma.checkIn.findMany({
+      where: { eventId },
+      orderBy: { checkedAt: "desc" },
+      take: 500,
+    });
+    const users = await this.prisma.user.findMany({
+      where: { id: { in: rows.map((r) => r.userId) } },
+      select: { id: true, fullName: true, location: true },
+    });
+    const byId = new Map(users.map((u) => [u.id, u]));
+    return {
+      total: rows.length,
+      items: rows.map((r) => ({
+        userId: r.userId,
+        fullName: byId.get(r.userId)?.fullName ?? "Member",
+        location: byId.get(r.userId)?.location ?? null,
+        checkedAt: r.checkedAt.toISOString(),
+        method: r.method,
+      })),
+    };
   }
 
   /* ─────────────────────────────────────────────────────────── */
