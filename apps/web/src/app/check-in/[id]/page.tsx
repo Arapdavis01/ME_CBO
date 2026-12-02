@@ -124,7 +124,7 @@ function CheckInInner() {
         ) : (
           <p className="mt-5 text-sm text-[var(--fg-muted)]">
             Want to join Mosoriot Environmental CBO?{" "}
-            <Link href="/register" className="font-medium text-[var(--primary)] hover:underline">Become a member</Link>
+            <Link href="/apply" className="font-medium text-[var(--primary)] hover:underline">Become a member</Link>
           </p>
         )}
       </div>,
