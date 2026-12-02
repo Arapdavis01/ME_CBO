@@ -14,6 +14,7 @@ import type {
   UpdateEventDto,
   ListEventsDto,
   CreateProofDto,
+  GuestCheckInDto,
   EventResponse,
 } from "./dto/event.dto";
 import { randomBytes } from "node:crypto";
@@ -226,11 +227,8 @@ export class EventsService {
   /* ─────────────────────────────────────────────────────────── */
   /*  Check-in                                                  */
   /* ─────────────────────────────────────────────────────────── */
-  async checkIn(
-    eventId: string,
-    token: string,
-    userId: string,
-  ): Promise<{ alreadyCheckedIn: boolean }> {
+  /** Shared by member and guest check-in: event exists, is open, and the code matches. */
+  private async assertCheckinOpen(eventId: string, token: string) {
     const event = await this.prisma.event.findUnique({
       where: { id: eventId },
       select: { id: true, checkInCode: true, status: true, startsAt: true, endsAt: true },
@@ -247,10 +245,18 @@ export class EventsService {
     if (now > event.endsAt.getTime() + 6 * 3600_000) {
       throw new BadRequestException("Check-in for this event has closed.");
     }
-
     if (token.trim().toUpperCase() !== event.checkInCode.toUpperCase()) {
       throw new BadRequestException("Invalid check-in code");
     }
+    return event;
+  }
+
+  async checkIn(
+    eventId: string,
+    token: string,
+    userId: string,
+  ): Promise<{ alreadyCheckedIn: boolean }> {
+    await this.assertCheckinOpen(eventId, token);
 
     const existing = await this.prisma.checkIn.findUnique({
       where: { eventId_userId: { eventId, userId } },
@@ -268,12 +274,63 @@ export class EventsService {
     return { alreadyCheckedIn: false };
   }
 
+  /** Public: what the check-in landing page shows (never includes the code). */
+  async checkinInfo(eventId: string) {
+    const e = await this.prisma.event.findUnique({
+      where: { id: eventId },
+      select: { id: true, title: true, location: true, startsAt: true, endsAt: true, status: true },
+    });
+    if (!e || e.status === "DRAFT") throw new NotFoundException("Event not found");
+    const now = Date.now();
+    const opens = e.startsAt.getTime() - 2 * 3600_000;
+    const closes = e.endsAt.getTime() + 6 * 3600_000;
+    return {
+      id: e.id,
+      title: e.title,
+      location: e.location,
+      startsAt: e.startsAt.toISOString(),
+      status: e.status,
+      open: e.status !== "CANCELLED" && now >= opens && now <= closes,
+    };
+  }
+
+  /** Public: a visitor without an account checks in with name and phone. */
+  async guestCheckIn(eventId: string, dto: GuestCheckInDto): Promise<{ alreadyCheckedIn: boolean }> {
+    await this.assertCheckinOpen(eventId, dto.code);
+
+    const phone = dto.phone.replace(/[^\d+]/g, "");
+    const digits = phone.replace(/\D/g, "");
+    if (digits.length < 9 || digits.length > 15) {
+      throw new BadRequestException("Enter a valid phone number.");
+    }
+    // Normalise 07xx / 7xx / +2547xx to the same number so one person cannot sign in twice.
+    const key = digits.length === 10 && digits.startsWith("0") ? `254${digits.slice(1)}` : digits.length === 9 ? `254${digits}` : digits;
+
+    const count = await this.prisma.eventGuest.count({ where: { eventId } });
+    if (count >= 2000) throw new BadRequestException("Check-in is full for this event.");
+
+    const existing = await this.prisma.eventGuest.findUnique({
+      where: { eventId_phone: { eventId, phone: key } },
+    });
+    if (existing) return { alreadyCheckedIn: true };
+
+    await this.prisma.eventGuest.create({
+      data: {
+        eventId,
+        phone: key,
+        fullName: dto.fullName.trim(),
+        location: dto.location?.trim() || null,
+      },
+    });
+    return { alreadyCheckedIn: false };
+  }
+
   /* ─────────────────────────────────────────────────────────── */
   /*  Organiser tools: code, QR, attendance                      */
   /* ─────────────────────────────────────────────────────────── */
   private checkinUrl(eventId: string, code: string): string {
     const site = process.env.APP_ORIGIN?.split(",")[0]?.trim().replace(/\/+$/, "") ?? "http://localhost:3000";
-    return `${site}/events/${eventId}/checkin?code=${encodeURIComponent(code)}`;
+    return `${site}/check-in/${eventId}?code=${encodeURIComponent(code)}`;
   }
 
   async getCheckinCode(eventId: string) {
@@ -315,21 +372,35 @@ export class EventsService {
       orderBy: { checkedAt: "desc" },
       take: 500,
     });
+    const guests = await this.prisma.eventGuest.findMany({
+      where: { eventId },
+      orderBy: { checkedAt: "desc" },
+      take: 500,
+    });
     const users = await this.prisma.user.findMany({
       where: { id: { in: rows.map((r) => r.userId) } },
       select: { id: true, fullName: true, location: true },
     });
     const byId = new Map(users.map((u) => [u.id, u]));
-    return {
-      total: rows.length,
-      items: rows.map((r) => ({
-        userId: r.userId,
+    const items = [
+      ...rows.map((r) => ({
+        id: r.id,
+        kind: "member" as const,
         fullName: byId.get(r.userId)?.fullName ?? "Member",
         location: byId.get(r.userId)?.location ?? null,
+        phone: null as string | null,
         checkedAt: r.checkedAt.toISOString(),
-        method: r.method,
       })),
-    };
+      ...guests.map((g) => ({
+        id: g.id,
+        kind: "guest" as const,
+        fullName: g.fullName,
+        location: g.location,
+        phone: g.phone,
+        checkedAt: g.checkedAt.toISOString(),
+      })),
+    ].sort((a, b) => b.checkedAt.localeCompare(a.checkedAt));
+    return { total: items.length, members: rows.length, guests: guests.length, items };
   }
 
   /* ─────────────────────────────────────────────────────────── */
