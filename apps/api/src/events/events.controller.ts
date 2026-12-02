@@ -8,6 +8,7 @@ import {
   Query,
   UseGuards,
 } from "@nestjs/common";
+import { Throttle } from "@nestjs/throttler";
 import { ApiTags, ApiOperation, ApiCookieAuth } from "@nestjs/swagger";
 import { EventsService } from "./events.service";
 import {
@@ -15,6 +16,7 @@ import {
   UpdateEventDto,
   ListEventsDto,
   CheckInDto,
+  GuestCheckInDto,
   CreateProofDto,
   ReviewProofDto,
 } from "./dto/event.dto";
@@ -103,6 +105,22 @@ export class EventsController {
     @CurrentUser() claims: AccessClaims,
   ) {
     return this.events.checkIn(id, dto.token, claims.sub);
+  }
+
+  /** Public: lets a visitor with no account see which event they are checking into. */
+  @Public()
+  @Throttle({ default: { limit: 30, ttl: 60_000 } })
+  @Get(":id/checkin-info")
+  checkinInfo(@Param("id") id: string) {
+    return this.events.checkinInfo(id);
+  }
+
+  /** Public: guests (non-members) check in with name + phone and the poster code. */
+  @Public()
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @Post(":id/guest-checkin")
+  guestCheckin(@Param("id") id: string, @Body() dto: GuestCheckInDto) {
+    return this.events.guestCheckIn(id, dto);
   }
 
   @Get(":id/checkin-code")
