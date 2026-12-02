@@ -283,7 +283,7 @@ export class EventsService {
     });
     if (!e) throw new NotFoundException("Event not found");
     const url = this.checkinUrl(e.id, e.checkInCode);
-    const qrDataUrl = await qrcode.toDataURL(url, { width: 640, margin: 1, errorCorrectionLevel: "M" });
+    const qrDataUrl = await qrcode.toDataURL(url, { width: 640, margin: 1, errorCorrectionLevel: "H" });
     return {
       code: e.checkInCode,
       url,
