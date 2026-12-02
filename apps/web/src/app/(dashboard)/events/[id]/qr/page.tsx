@@ -143,7 +143,14 @@ export default function EventQrPage() {
 
       <Card className="mt-6 print:hidden">
         <CardHeader>
-          <CardTitle>Who has checked in{attendance.data ? ` (${attendance.data.total})` : ""}</CardTitle>
+          <CardTitle>
+            Who has checked in{attendance.data ? ` (${attendance.data.total})` : ""}
+            {attendance.data && attendance.data.guests > 0 && (
+              <span className="ml-2 text-xs font-normal text-[var(--fg-subtle)]">
+                {attendance.data.members} members · {attendance.data.guests} guests
+              </span>
+            )}
+          </CardTitle>
         </CardHeader>
         <CardBody>
           {attendance.isLoading ? (
@@ -153,10 +160,14 @@ export default function EventQrPage() {
           ) : (
             <ul className="divide-y divide-[var(--border)]">
               {attendance.data.items.map((a) => (
-                <li key={a.userId} className="flex flex-wrap items-baseline justify-between gap-2 py-2 text-sm">
+                <li key={a.id} className="flex flex-wrap items-baseline justify-between gap-2 py-2 text-sm">
                   <span className="text-[var(--fg)]">
                     {a.fullName}
+                    {a.kind === "guest" && (
+                      <span className="ml-2 rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] text-amber-700">guest</span>
+                    )}
                     {a.location && <span className="text-xs text-[var(--fg-subtle)]"> · {a.location}</span>}
+                    {a.phone && <span className="text-xs text-[var(--fg-subtle)]"> · +{a.phone}</span>}
                   </span>
                   <span className="text-xs text-[var(--fg-subtle)]">{fmt(a.checkedAt)}</span>
                 </li>
