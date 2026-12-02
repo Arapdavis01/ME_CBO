@@ -139,6 +139,32 @@ export class CheckInDto {
   token!: string;
 }
 
+export class GuestCheckInDto {
+  @ApiProperty({ example: "MECBO-2026-AB12" })
+  @IsString()
+  @MinLength(6)
+  @MaxLength(40)
+  code!: string;
+
+  @ApiProperty()
+  @IsString()
+  @MinLength(2)
+  @MaxLength(100)
+  fullName!: string;
+
+  @ApiProperty({ example: "0712345678" })
+  @IsString()
+  @MinLength(9)
+  @MaxLength(20)
+  phone!: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  location?: string;
+}
+
 /* ─── Proof of work ──────────────────────────────────────── */
 
 export class CreateProofDto {
