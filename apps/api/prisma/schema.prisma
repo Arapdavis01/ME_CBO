@@ -546,3 +546,16 @@ model RolePermission {
 
   @@id([role, permission])
 }
+// Paste at the END of apps/api/prisma/schema.prisma
+
+model EventGuest {
+  id        String   @id @default(uuid()) @db.Uuid
+  eventId   String   @db.Uuid
+  fullName  String
+  phone     String
+  location  String?
+  checkedAt DateTime @default(now())
+
+  @@unique([eventId, phone])
+  @@index([eventId])
+}
