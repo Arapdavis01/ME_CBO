@@ -97,8 +97,8 @@ export class EventsController {
   /* ─────────────────────────────────────────────────────────── */
   /*  Check-in                                                  */
   /* ─────────────────────────────────────────────────────────── */
+  // Any signed-in person may check THEMSELVES in; the code on the poster is the proof.
   @Post(":id/checkin")
-  @RequirePermissions("events:checkin")
   async checkIn(
     @Param("id") id: string,
     @Body() dto: CheckInDto,
