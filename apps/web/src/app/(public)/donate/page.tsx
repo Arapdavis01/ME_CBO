@@ -108,10 +108,10 @@ export default async function DonatePage() {
               </div>
 
               <figure className="mx-auto w-full max-w-md">
-                <a href="/images/paybill-poster.jpg" target="_blank" rel="noopener" aria-label="Open the payment poster full size">
+                <a href="/images/paybill-poster.png" target="_blank" rel="noopener" aria-label="Open the payment poster full size">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src="/images/paybill-poster.jpg"
+                    src="/images/paybill-poster.png"
                     alt={`Official payment poster: Lipa na Paybill, business number ${d.paybill}, account number ${d.account}, account name ${d.accountName}`}
                     width={1000}
                     height={1000}
