@@ -2,6 +2,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { siteConfig } from "@/config/site";
+import { getAboutContent } from "@/lib/public/content";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 
@@ -29,8 +30,12 @@ const focus = [
   },
 ];
 
-export default function AboutPage() {
+// What the ICT Manager saves under Website content appears here within about a minute.
+export const revalidate = 60;
+
+export default async function AboutPage() {
   const { registration, contact } = siteConfig;
+  const about = await getAboutContent();
 
   return (
     <>
@@ -80,11 +85,44 @@ export default function AboutPage() {
 
       <section aria-labelledby="mission">
         <h2 id="mission" className="text-xl font-semibold">Our mission</h2>
-        <p className="mt-3">
-          To unite the Mosoriot community to care for creation: planting trees,
-          restoring ecosystems and building a zero-waste future for the next generation.
-        </p>
+        <p className="mt-3">{about.mission}</p>
+        {about.vision && (
+          <>
+            <h2 id="vision" className="mt-6 text-xl font-semibold">Our vision</h2>
+            <p className="mt-3">{about.vision}</p>
+          </>
+        )}
       </section>
+
+      {about.objectives.length > 0 && (
+        <section aria-labelledby="objectives">
+          <h2 id="objectives" className="text-xl font-semibold">Our objectives</h2>
+          <ol className="mt-4 space-y-3">
+            {about.objectives.map((o, i) => (
+              <li key={i} className="flex gap-3 rounded-xl border p-4">
+                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#14532d] text-sm font-bold text-white">
+                  {i + 1}
+                </span>
+                <span className="text-sm">{o}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
+      {about.values.length > 0 && (
+        <section aria-labelledby="values">
+          <h2 id="values" className="text-xl font-semibold">Our core values</h2>
+          <ul className="mt-4 grid gap-4 sm:grid-cols-2">
+            {about.values.map((v) => (
+              <li key={v.title} className="rounded-xl border-l-4 border-[#d97706] bg-amber-50 p-4 dark:bg-amber-950/20">
+                <h3 className="font-semibold">{v.title}</h3>
+                {v.text && <p className="mt-1 text-sm">{v.text}</p>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section aria-labelledby="focus">
         <h2 id="focus" className="text-xl font-semibold">What we do</h2>
