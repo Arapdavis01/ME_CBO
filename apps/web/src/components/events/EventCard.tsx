@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { CalendarDays, MapPin, Users } from "lucide-react";
-import type { EventItem } from "@/types/events";
+import { EVENT_CATEGORY_LABELS, type EventItem } from "@/types/events";
 import { Badge } from "@/components/ui/Badge";
 import { formatDate } from "@/lib/utils";
 import { cn } from "@/lib/utils";
@@ -12,6 +12,9 @@ const categoryTone: Record<EventItem["category"], string> = {
   PLANTING: "bg-[var(--me-sand)] text-[var(--me-earth)]",
   AWARENESS: "bg-[var(--bg-muted)] text-[var(--fg)]",
   MEETING: "bg-[var(--bg-muted)] text-[var(--fg)]",
+  CAPACITY_BUILDING: "bg-[var(--bg-muted)] text-[var(--fg)]",
+  MENTORSHIP: "bg-[var(--bg-muted)] text-[var(--fg)]",
+  FIELD_DAY: "bg-[var(--me-sand)] text-[var(--me-earth)]",
 };
 
 export function EventCard({ event }: { event: EventItem }) {
@@ -28,7 +31,7 @@ export function EventCard({ event }: { event: EventItem }) {
             categoryTone[event.category],
           )}
         >
-          {event.category.toLowerCase()}
+          {EVENT_CATEGORY_LABELS[event.category]}
         </span>
         {event.myRsvp === "GOING" && (
           <Badge tone="success">Going</Badge>
