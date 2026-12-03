@@ -3,6 +3,11 @@
  * ME_CBO — Mosoriot Environmental Community-Based Organization
  * Single source of truth for identity, contact & navigation.
  */
+/** The public address of the website (set NEXT_PUBLIC_SITE_URL on Vercel). No slash at the end. */
+export const siteUrl = (
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.mosoriotenvironmentalcbo.co.ke"
+).replace(/\/+$/, "");
+
 export const siteConfig = {
   name: "Mosoriot Environmental CBO",
   shortName: "ME_CBO",
@@ -24,9 +29,14 @@ export const siteConfig = {
   registration: {
     status: "Registered community-based organisation under the County Government of Nandi",
     authority: "County Government of Nandi",
-    registrationNumber: "", // e.g. the number on your certificate
-    registeredYear: "", // e.g. "2023"
+    registrationNumber: "DSD/29/154/02/252282",
+    registeredYear: "15 September 2026",
   },
+  /**
+   * Your official pages. Paste the full web addresses here and they are given to Google
+   * as the organisation's profiles, e.g. "https://www.facebook.com/yourpage".
+   */
+  social: [] as string[],
   colors: {
     forest: "#14532d",
     leaf: "#22c55e",
