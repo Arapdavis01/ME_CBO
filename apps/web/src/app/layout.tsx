@@ -4,7 +4,7 @@ import "@/styles/globals.css";
 import { AppProviders } from "@/components/providers/AppProviders";
 import { ServiceWorkerRegister } from "@/components/pwa/ServiceWorkerRegister";
 import { AnnouncementBanner } from "@/components/announcements/AnnouncementBanner";
-import { siteConfig } from "@/config/site";
+import { siteConfig, siteUrl } from "@/config/site";
 
 /* -------------------------------------------------------------------------- */
 /*  Fonts                                                                      */
@@ -30,14 +30,13 @@ const sora = Sora({
 /*  Metadata                                                                   */
 /* -------------------------------------------------------------------------- */
 
-const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://mecbo.org";
+const SITE_URL = siteUrl;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
 
   title: {
-    default: `${siteConfig.shortName} — ${siteConfig.motto}`,
+    default: `${siteConfig.name} (${siteConfig.shortName}) — Mosoriot, Nandi County, Kenya`,
     template: `%s · ${siteConfig.shortName}`,
   },
 
@@ -46,6 +45,11 @@ export const metadata: Metadata = {
 
   keywords: [
     "Mosoriot Environmental CBO",
+    "Mosoriot Environmental Community-Based Organization",
+    "Mosoriot environmental",
+    "Mosoriot CBO",
+    "Mosoriot",
+    "ME_CBO",
     "ME_CBO",
     "tree planting Kenya",
     "community clean-up",
@@ -66,10 +70,6 @@ export const metadata: Metadata = {
 
   manifest: "/manifest.webmanifest",
 
-  alternates: {
-    canonical: "/",
-  },
-
   openGraph: {
     type: "website",
     siteName: siteConfig.name,
@@ -79,19 +79,19 @@ export const metadata: Metadata = {
     locale: "en_KE",
     images: [
       {
-        url: "/images/og-default.png",
-        width: 1200,
-        height: 630,
+        url: "/logo.png",
+        width: 500,
+        height: 500,
         alt: `${siteConfig.shortName} — ${siteConfig.motto}`,
       },
     ],
   },
 
   twitter: {
-    card: "summary_large_image",
+    card: "summary",
     title: `${siteConfig.shortName} — ${siteConfig.motto}`,
     description: siteConfig.description,
-    images: ["/images/og-default.png"],
+    images: ["/logo.png"],
   },
 
   robots: {
@@ -176,6 +176,34 @@ const themeInitScript = `
 `.trim();
 
 /* -------------------------------------------------------------------------- */
+/*  Organisation details for Google (structured data)                          */
+/* -------------------------------------------------------------------------- */
+
+const organisationJsonLd = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "NGO",
+  "@id": `${siteUrl}/#organization`,
+  name: siteConfig.fullName,
+  alternateName: [siteConfig.name, siteConfig.shortName, "Mosoriot Environmental CBO"],
+  url: siteUrl,
+  logo: `${siteUrl}/logo.png`,
+  image: `${siteUrl}/logo.png`,
+  description: siteConfig.description,
+  slogan: siteConfig.motto,
+  email: siteConfig.contact.email,
+  telephone: siteConfig.contact.phoneTel,
+  address: {
+    "@type": "PostalAddress",
+    postOfficeBoxNumber: "3",
+    addressLocality: "Mosoriot",
+    addressRegion: "Nandi County",
+    addressCountry: "KE",
+  },
+  areaServed: "Mosoriot, Nandi County, Kenya",
+  ...(siteConfig.social.length ? { sameAs: siteConfig.social } : {}),
+}).replace(/</g, "\\u003c");
+
+/* -------------------------------------------------------------------------- */
 /*  Root Layout                                                                */
 /* -------------------------------------------------------------------------- */
 
@@ -195,6 +223,10 @@ export default function RootLayout({
         {/* Runs synchronously to set .dark class before paint */}
         <script
           dangerouslySetInnerHTML={{ __html: themeInitScript }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: organisationJsonLd }}
         />
       </head>
       <body
