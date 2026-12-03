@@ -8,6 +8,7 @@ import {
 import { PrismaService } from "../prisma/prisma.service";
 import { StorageService } from "../storage/storage.service";
 import { AuditService } from "../audit/audit.service";
+import { NotificationsService } from "../notifications/notifications.service";
 import type { Event, Prisma } from "@prisma/client";
 import type {
   CreateEventDto,
@@ -28,6 +29,7 @@ export class EventsService {
     private readonly prisma: PrismaService,
     private readonly storage: StorageService,
     private readonly audit: AuditService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   /* ─────────────────────────────────────────────────────────── */
@@ -101,6 +103,18 @@ export class EventsService {
       target: event.id,
       metadata: { title: event.title },
     });
+
+    if (event.status === "PUBLISHED") {
+      void this.notifications.notifyAll(
+        {
+          kind: "EVENT",
+          title: `New event: ${event.title}`,
+          body: `${event.location} · ${event.startsAt.toLocaleDateString("en-KE", { day: "numeric", month: "short", year: "numeric" })}`,
+          href: `/events/${event.id}`,
+        },
+        actorId,
+      );
+    }
 
     return this.toResponse(event, null);
   }
