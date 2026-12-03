@@ -20,6 +20,16 @@ import type { EventCategory, EventStatus } from "@prisma/client";
 
 /* ─── Create ─────────────────────────────────────────────── */
 
+export const EVENT_CATEGORIES = [
+  "CLEANUP",
+  "PLANTING",
+  "AWARENESS",
+  "MEETING",
+  "CAPACITY_BUILDING",
+  "MENTORSHIP",
+  "FIELD_DAY",
+] as const;
+
 export class CreateEventDto {
   @ApiProperty()
   @IsString()
@@ -56,8 +66,8 @@ export class CreateEventDto {
   @IsISO8601()
   endsAt!: string;
 
-  @ApiProperty({ enum: ["CLEANUP", "PLANTING", "AWARENESS", "MEETING"] })
-  @IsEnum(["CLEANUP", "PLANTING", "AWARENESS", "MEETING"] as const)
+  @ApiProperty({ enum: [...EVENT_CATEGORIES] })
+  @IsEnum([...EVENT_CATEGORIES] as const)
   category!: EventCategory;
 
   @ApiProperty({ example: 50 })
@@ -103,8 +113,8 @@ export class UpdateEventDto {
   @ApiPropertyOptional()
   @IsOptional() @IsISO8601() endsAt?: string;
 
-  @ApiPropertyOptional({ enum: ["CLEANUP", "PLANTING", "AWARENESS", "MEETING"] })
-  @IsOptional() @IsEnum(["CLEANUP", "PLANTING", "AWARENESS", "MEETING"] as const)
+  @ApiPropertyOptional({ enum: [...EVENT_CATEGORIES] })
+  @IsOptional() @IsEnum([...EVENT_CATEGORIES] as const)
   category?: EventCategory;
 
   @ApiPropertyOptional()
@@ -121,8 +131,8 @@ export class UpdateEventDto {
 /* ─── Query ──────────────────────────────────────────────── */
 
 export class ListEventsDto {
-  @ApiPropertyOptional({ enum: ["CLEANUP", "PLANTING", "AWARENESS", "MEETING"] })
-  @IsOptional() @IsEnum(["CLEANUP", "PLANTING", "AWARENESS", "MEETING"] as const)
+  @ApiPropertyOptional({ enum: [...EVENT_CATEGORIES] })
+  @IsOptional() @IsEnum([...EVENT_CATEGORIES] as const)
   category?: EventCategory;
 
   @ApiPropertyOptional({ enum: ["DRAFT", "PUBLISHED", "ONGOING", "COMPLETED", "CANCELLED"] })
