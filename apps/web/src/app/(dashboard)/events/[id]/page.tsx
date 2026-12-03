@@ -1,8 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useParams } from "next/navigation";
-import { CalendarDays, MapPin, Users, QrCode, Camera, Printer } from "lucide-react";
+import { useParams, useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { useState } from "react";
+import { ApiError } from "@/lib/api/client";
+import { eventsApi } from "@/lib/api/events.api";
+import { EVENT_CATEGORY_LABELS } from "@/types/events";
+import { CalendarDays, MapPin, Users, QrCode, Camera, Printer, Trash2, Ban } from "lucide-react";
 import { usePermissions } from "@/hooks/usePermissions";
 import { useEvent, useRsvp } from "@/hooks/useEvents";
 import { Button } from "@/components/ui/Button";
@@ -16,6 +22,36 @@ export default function EventDetailPage() {
   const { data: event, isLoading } = useEvent(id);
   const rsvp = useRsvp(id);
   const { can } = usePermissions();
+  const router = useRouter();
+  const qc = useQueryClient();
+  const [working, setWorking] = useState<"delete" | "cancel" | "restore" | null>(null);
+
+  const run = async (kind: "delete" | "cancel" | "restore") => {
+    const ask =
+      kind === "delete"
+        ? "Delete this event for good? This cannot be undone."
+        : kind === "cancel"
+          ? "Cancel this event? Members will see it as cancelled."
+          : "Publish this event again?";
+    if (!window.confirm(ask)) return;
+    setWorking(kind);
+    try {
+      if (kind === "delete") {
+        await eventsApi.remove(id);
+        toast.success("Event deleted.");
+        await qc.invalidateQueries({ queryKey: ["events"] });
+        router.replace("/events");
+        return;
+      }
+      await eventsApi.setStatus(id, kind === "cancel" ? "CANCELLED" : "PUBLISHED");
+      toast.success(kind === "cancel" ? "Event cancelled." : "Event published again.");
+      await qc.invalidateQueries({ queryKey: ["events"] });
+    } catch (e) {
+      toast.error(e instanceof ApiError ? e.message : "Something went wrong. Please try again.");
+    } finally {
+      setWorking(null);
+    }
+  };
 
   if (isLoading || !event) {
     return (
@@ -34,7 +70,7 @@ export default function EventDetailPage() {
       </Link>
 
       <div className="mt-3 flex flex-wrap items-center gap-2">
-        <Badge tone="primary">{event.category.toLowerCase()}</Badge>
+        <Badge tone="primary">{EVENT_CATEGORY_LABELS[event.category]}</Badge>
         <Badge tone={event.status === "COMPLETED" ? "neutral" : "success"}>
           {event.status.toLowerCase()}
         </Badge>
@@ -86,6 +122,29 @@ export default function EventDetailPage() {
             </Button>
           </Link>
         </div>
+      )}
+
+      {(can("events:update") || can("events:delete")) && (
+        <Card className="mt-4 border-red-200">
+          <CardHeader><CardTitle>Manage this event</CardTitle></CardHeader>
+          <CardBody className="flex flex-col gap-2 sm:flex-row">
+            {can("events:update") &&
+              (event.status === "CANCELLED" ? (
+                <Button variant="secondary" loading={working === "restore"} onClick={() => run("restore")}>
+                  Publish again
+                </Button>
+              ) : (
+                <Button variant="secondary" loading={working === "cancel"} onClick={() => run("cancel")}>
+                  <Ban className="h-4 w-4" /> Cancel event
+                </Button>
+              ))}
+            {can("events:delete") && (
+              <Button variant="danger" loading={working === "delete"} onClick={() => run("delete")}>
+                <Trash2 className="h-4 w-4" /> Delete event
+              </Button>
+            )}
+          </CardBody>
+        </Card>
       )}
 
       <div className="mt-4">
