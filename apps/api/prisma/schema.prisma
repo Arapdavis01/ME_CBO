@@ -159,6 +159,9 @@ enum EventCategory {
   PLANTING
   AWARENESS
   MEETING
+  CAPACITY_BUILDING
+  MENTORSHIP
+  FIELD_DAY
 }
 
 enum RsvpStatus {
