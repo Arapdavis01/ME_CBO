@@ -1,4 +1,5 @@
 // apps/web/src/lib/public/public.api.ts
+import type { EventCategory } from "@/types/events";
 /**
  * Server-side reads of the public website content.
  * Pages using this are re-generated at most once a minute, so what admins
@@ -16,7 +17,7 @@ export type PublicEvent = {
   startsAt: string;
   endsAt: string;
   status: "PUBLISHED" | "ONGOING" | "COMPLETED";
-  category: "CLEANUP" | "PLANTING" | "AWARENESS" | "MEETING";
+  category: EventCategory;
   capacity: number;
   coverImageUrl: string | null;
 };

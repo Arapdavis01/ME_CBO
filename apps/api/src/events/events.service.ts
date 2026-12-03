@@ -130,7 +130,7 @@ export class EventsService {
     const existing = await this.prisma.event.findUnique({ where: { id } });
     if (!existing) throw new NotFoundException("Event not found");
 
-    const isAdmin = ["SUPER_ADMIN", "OPERATIONS_ADMIN"].includes(actor.role);
+    const isAdmin = ["SUPER_ADMIN", "OPERATIONS_ADMIN", "ICT_MANAGER"].includes(actor.role);
     if (!isAdmin && existing.createdById !== actor.id) {
       throw new ForbiddenException("You can only edit events you created");
     }
@@ -164,6 +164,38 @@ export class EventsService {
     });
 
     return this.toResponse(updated, null);
+  }
+
+  /**
+   * Deletes an event that has no attendance records. Events people already
+   * attended must be set to "Cancelled" instead, so impact history stays correct.
+   */
+  async remove(id: string, actor: { id: string }): Promise<{ ok: true }> {
+    const existing = await this.prisma.event.findUnique({ where: { id }, select: { id: true, title: true } });
+    if (!existing) throw new NotFoundException("Event not found");
+
+    const [checkIns, guests] = await Promise.all([
+      this.prisma.checkIn.count({ where: { eventId: id } }),
+      this.prisma.eventGuest.count({ where: { eventId: id } }),
+    ]);
+    if (checkIns > 0 || guests > 0) {
+      throw new BadRequestException(
+        "People have already checked in to this event, so it cannot be deleted. Set its status to Cancelled instead.",
+      );
+    }
+
+    await this.prisma.$transaction([
+      this.prisma.eventGuest.deleteMany({ where: { eventId: id } }),
+      this.prisma.event.delete({ where: { id } }),
+    ]);
+
+    void this.audit.record({
+      actorId: actor.id,
+      action: "events.delete",
+      target: id,
+      metadata: { title: existing.title },
+    });
+    return { ok: true };
   }
 
   /* ─────────────────────────────────────────────────────────── */

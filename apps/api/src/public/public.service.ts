@@ -11,7 +11,7 @@ export type PublicEvent = {
   startsAt: string;
   endsAt: string;
   status: "PUBLISHED" | "ONGOING" | "COMPLETED";
-  category: "CLEANUP" | "PLANTING" | "AWARENESS" | "MEETING";
+  category: "CLEANUP" | "PLANTING" | "AWARENESS" | "MEETING" | "CAPACITY_BUILDING" | "MENTORSHIP" | "FIELD_DAY";
   capacity: number;
   coverImageUrl: string | null;
 };

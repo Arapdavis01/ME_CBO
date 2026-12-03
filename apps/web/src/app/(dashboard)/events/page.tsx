@@ -8,9 +8,10 @@ import { EventCard } from "@/components/events/EventCard";
 import { Card, CardBody } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Loader2, Plus } from "lucide-react";
+import { EVENT_CATEGORIES, EVENT_CATEGORY_LABELS } from "@/types/events";
 import { cn } from "@/lib/utils";
 
-const filters = ["All", "CLEANUP", "PLANTING", "AWARENESS", "MEETING"] as const;
+const filters = ["All", ...EVENT_CATEGORIES] as const;
 type Filter = (typeof filters)[number];
 
 export default function EventsPage() {
@@ -54,7 +55,7 @@ export default function EventsPage() {
                   : "border-[var(--border)] bg-[var(--bg-elevated)] text-[var(--fg-muted)]",
               )}
             >
-              {f === "All" ? "All" : f.toLowerCase()}
+              {f === "All" ? "All" : EVENT_CATEGORY_LABELS[f]}
             </button>
           ))}
         </div>

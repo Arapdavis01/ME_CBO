@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
   Patch,
@@ -77,6 +78,12 @@ export class EventsController {
       role: claims.role,
     });
     return { event };
+  }
+
+  @Delete(":id")
+  @RequirePermissions("events:delete")
+  async remove(@Param("id") id: string, @CurrentUser() claims: AccessClaims) {
+    return this.events.remove(id, { id: claims.sub });
   }
 
   /* ─────────────────────────────────────────────────────────── */

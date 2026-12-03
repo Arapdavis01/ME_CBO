@@ -13,9 +13,10 @@ import { api } from "@/lib/api/client";
 import { ApiError } from "@/lib/api/client";
 import { usePermissions } from "@/hooks/usePermissions";
 import { Input } from "@/components/ui/Input";
+import { EVENT_CATEGORIES, EVENT_CATEGORY_LABELS } from "@/types/events";
 import { Button } from "@/components/ui/Button";
 
-const CATEGORIES = ["CLEANUP", "PLANTING", "AWARENESS", "MEETING"] as const;
+const CATEGORIES = EVENT_CATEGORIES;
 
 const schema = z
   .object({
@@ -153,7 +154,7 @@ export default function CreateEventPage() {
           <select className="mt-1 w-full rounded-lg border bg-transparent px-3 py-2.5 text-base" {...register("category")}>
             {CATEGORIES.map((c) => (
               <option key={c} value={c}>
-                {c.charAt(0) + c.slice(1).toLowerCase()}
+                {EVENT_CATEGORY_LABELS[c]}
               </option>
             ))}
           </select>

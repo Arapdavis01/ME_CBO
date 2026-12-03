@@ -32,6 +32,9 @@ export type CheckinInfo = {
 };
 
 export const eventsApi = {
+  remove: (id: string) => api.delete<{ ok: true }>(`/events/${id}`),
+  setStatus: (id: string, status: "CANCELLED" | "PUBLISHED") =>
+    api.patch<{ event: EventItem }>(`/events/${id}`, { status }),
   checkinInfo: (id: string) => api.get<CheckinInfo>(`/events/${id}/checkin-info`),
   guestCheckin: (id: string, body: { code: string; fullName: string; phone: string; location?: string }) =>
     api.post<{ alreadyCheckedIn: boolean }>(`/events/${id}/guest-checkin`, body),
