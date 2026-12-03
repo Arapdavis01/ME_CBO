@@ -14,13 +14,14 @@ export const siteConfig = {
   fullName: "Mosoriot Environmental Community-Based Organization",
   motto: "Caring for Creation, Sustaining Our Future",
   description:
-    "ME_CBO unites the Mosoriot community to plant trees, restore ecosystems, and build a zero-waste future.",
+    "Mosoriot Environmental CBO mobilizes, educates and empowers the Mosoriot community to conserve the environment, take climate action and build sustainable livelihoods and healthy communities.",
   contact: {
-    address: "P.O. Box 3, Mosoriot, Kenya",
+    address: "P.O. Box 30307, Mosoriot, Kenya",
     phone: "0741 835 028",
     phoneTel: "+254741835028",
     email: "mosoriotenvironmentalcbo@gmail.com",
     location: "Mosoriot, Nandi County, Kenya",
+    physical: "Next to Cheptarit Polytechnic, near the Assistant County Commissioner's office, Mosoriot",
   },
   /**
    * Legal standing. Fill in `registrationNumber` and `registeredYear` from your

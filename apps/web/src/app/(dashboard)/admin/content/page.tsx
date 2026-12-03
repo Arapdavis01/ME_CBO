@@ -98,8 +98,13 @@ function AboutEditor() {
         <textarea id="vision" rows={2} className={fieldClass} value={v.vision} onChange={(e) => setV({ ...v, vision: e.target.value })} />
       </div>
 
+      <div>
+        <label htmlFor="overall" className="mb-1 block text-sm font-medium">Overall objective</label>
+        <textarea id="overall" rows={3} className={fieldClass} value={v.overall} onChange={(e) => setV({ ...v, overall: e.target.value })} />
+      </div>
+
       <section>
-        <h2 className="text-lg font-semibold">Objectives</h2>
+        <h2 className="text-lg font-semibold">Specific objectives</h2>
         <p className="text-sm text-[var(--fg-muted)]">What the organisation aims to achieve. They show as a numbered list.</p>
         <ul className="mt-3 space-y-3">
           {v.objectives.map((o, i) => (
@@ -160,9 +165,46 @@ function AboutEditor() {
             </li>
           ))}
         </ul>
-        {v.values.length < 12 && (
+        {v.values.length < 14 && (
           <Button type="button" variant="outline" className="mt-3" onClick={() => setV({ ...v, values: [...v.values, { title: "", text: "" }] })}>
             <Plus className="h-4 w-4" /> Add value
+          </Button>
+        )}
+      </section>
+
+      <section>
+        <h2 className="text-lg font-semibold">Programme areas and activities</h2>
+        <p className="text-sm text-[var(--fg-muted)]">Shown under “What we do” on the About page.</p>
+        <ul className="mt-3 space-y-3">
+          {v.activities.map((x, i) => (
+            <li key={i} className="rounded-xl border border-[var(--border)] p-3">
+              <Input
+                label="Programme area"
+                value={x.title}
+                onChange={(e) => setV({ ...v, activities: v.activities.map((y, j) => (j === i ? { ...y, title: e.target.value } : y)) })}
+              />
+              <label className="mb-1 mt-3 block text-sm font-medium">Activities</label>
+              <textarea
+                rows={3}
+                className={fieldClass}
+                value={x.text}
+                onChange={(e) => setV({ ...v, activities: v.activities.map((y, j) => (j === i ? { ...y, text: e.target.value } : y)) })}
+              />
+              <div className="mt-2 flex justify-end">
+                <RowTools
+                  i={i}
+                  last={i === v.activities.length - 1}
+                  label={`programme ${i + 1}`}
+                  onMove={(d) => setV({ ...v, activities: move(v.activities, i, d) })}
+                  onRemove={() => setV({ ...v, activities: v.activities.filter((_, j) => j !== i) })}
+                />
+              </div>
+            </li>
+          ))}
+        </ul>
+        {v.activities.length < 12 && (
+          <Button type="button" variant="outline" className="mt-3" onClick={() => setV({ ...v, activities: [...v.activities, { title: "", text: "" }] })}>
+            <Plus className="h-4 w-4" /> Add programme area
           </Button>
         )}
       </section>
