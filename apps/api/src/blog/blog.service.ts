@@ -255,7 +255,12 @@ export class BlogService {
     if (d.status === "PUBLISHED" && !d.body) throw new BadRequestException("Write the story before publishing");
 
     let publishedAt = d.publishedAt;
-    if (d.status === "PUBLISHED" && !publishedAt) publishedAt = current.publishedAt ?? new Date();
+    if (d.status === "PUBLISHED" && !publishedAt) {
+      // "Publish now": keep the original date only if the story was already live.
+      // A scheduled story (future date) or a draft goes live at this moment.
+      const wasLive = current.status === "PUBLISHED" && !!current.publishedAt && current.publishedAt <= new Date();
+      publishedAt = wasLive ? current.publishedAt : new Date();
+    }
 
     const row = await this.prisma.blogPost.update({
       where: { id },
