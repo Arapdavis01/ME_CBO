@@ -23,13 +23,20 @@ function cleanAbout(v: Record<string, unknown>) {
   return {
     mission: str(v.mission, 800, "Mission"),
     vision: str(v.vision, 800, "Vision"),
+    overall: str(v.overall, 800, "Overall objective"),
     objectives: list(v.objectives, 12, "Objectives")
       .map((o) => str(o, 400, "Objective"))
       .filter(Boolean),
-    values: list(v.values, 12, "Core values")
+    values: list(v.values, 14, "Core values")
       .map((x) => {
         const o = (x ?? {}) as Record<string, unknown>;
         return { title: str(o.title, 60, "Value title"), text: str(o.text, 400, "Value description") };
+      })
+      .filter((x) => x.title),
+    activities: list(v.activities, 12, "Programme areas")
+      .map((x) => {
+        const o = (x ?? {}) as Record<string, unknown>;
+        return { title: str(o.title, 80, "Programme title"), text: str(o.text, 700, "Programme description") };
       })
       .filter((x) => x.title),
   };
