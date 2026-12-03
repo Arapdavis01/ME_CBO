@@ -11,6 +11,7 @@ import type { Role } from "@prisma/client";
 import { PrismaService } from "../prisma/prisma.service";
 import { AuditService } from "../audit/audit.service";
 import { EmailService } from "../email/email.service";
+import { NotificationsService } from "../notifications/notifications.service";
 import type {
   SubmitApplicationDto,
   RejectApplicationDto,
@@ -39,6 +40,7 @@ export class MembersService {
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
     private readonly email: EmailService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   /* ─────────────────────────────────────────────────────────── */
@@ -74,6 +76,13 @@ export class MembersService {
       action: "members.application.submit",
       target: app.id,
       metadata: { email },
+    });
+
+    void this.notifications.notifyWithPermission("members:approve", {
+      kind: "MEMBER",
+      title: "New membership application",
+      body: `${dto.fullName} has applied to join.`,
+      href: "/members",
     });
 
     return { id: app.id };
