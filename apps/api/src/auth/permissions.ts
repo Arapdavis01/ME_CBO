@@ -76,6 +76,7 @@ export const PERMISSION_CATALOGUE = [
     items: [
       { key: "projects:manage", label: "Publish and edit public projects" },
       { key: "announcements:manage", label: "Publish site notices" },
+      { key: "blog:write", label: "Write and publish blog stories" },
       { key: "petitions:manage", label: "Manage petitions" },
     ],
   },
@@ -145,7 +146,7 @@ export const ROLE_DEFAULTS: Record<Role, Permission[]> = {
     "events:read","events:create","events:update","events:delete",
     "impact:read","members:read","members:directory","members:approve",
     "swap:read","learning:read","learning:manage",
-    "projects:manage","announcements:manage",
+    "projects:manage","announcements:manage","blog:write",
     "admin:users:manage","admin:roles:manage","admin:audit:read","admin:settings:manage",
   ],
 };

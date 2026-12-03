@@ -1,7 +1,7 @@
 // apps/web/src/app/sitemap.ts
 import type { MetadataRoute } from "next";
 import { siteUrl } from "@/config/site";
-import { posts } from "@/content/posts";
+import { getBlogList } from "@/lib/public/blog";
 import { getPublicEvents, getPublicProjects } from "@/lib/public/public.api";
 
 // Rebuilt at most once an hour, so new projects and events appear for Google soon after they are published.
@@ -28,9 +28,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: p.priority,
   }));
 
-  const blog: MetadataRoute.Sitemap = posts.map((post) => ({
+  const blogList = await getBlogList({});
+  const blog: MetadataRoute.Sitemap = blogList.items.map((post) => ({
     url: `${siteUrl}/blog/${post.slug}`,
-    lastModified: new Date(post.date),
+    lastModified: new Date(post.updatedAt),
     changeFrequency: "monthly",
     priority: 0.6,
   }));

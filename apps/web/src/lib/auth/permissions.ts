@@ -53,7 +53,8 @@ export type Permission =
   | "admin:settings:manage"
   | "petitions:manage"
   | "projects:manage"
-  | "announcements:manage";
+  | "announcements:manage"
+  | "blog:write";
 
 const ROLES: Record<Role, Permission[]> = {
   SUPER_ADMIN: [
@@ -96,7 +97,7 @@ const ROLES: Record<Role, Permission[]> = {
     "events:read", "events:create", "events:update", "events:delete",
     "impact:read", "members:read", "members:directory", "members:approve",
     "swap:read", "learning:read", "learning:manage",
-    "projects:manage", "announcements:manage",
+    "projects:manage", "announcements:manage", "blog:write",
     "admin:users:manage", "admin:roles:manage", "admin:audit:read", "admin:settings:manage",
   ],
   PUBLIC: [],

@@ -2,6 +2,7 @@ import { BadRequestException, Injectable, NotFoundException } from "@nestjs/comm
 import type { Announcement } from "@prisma/client";
 import { PrismaService } from "../prisma/prisma.service";
 import { AuditService } from "../audit/audit.service";
+import { NotificationsService } from "../notifications/notifications.service";
 import type {
   CreateAnnouncementDto,
   UpdateAnnouncementDto,
@@ -24,6 +25,7 @@ export class AnnouncementsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   async list(): Promise<AnnouncementResponse[]> {
@@ -53,6 +55,12 @@ export class AnnouncementsService {
       target: row.id,
       metadata: { kind: row.kind },
     });
+    if (row.active) {
+      void this.notifications.notifyAll(
+        { kind: "NOTICE", title: "Notice", body: row.message.slice(0, 200), href: "/dashboard" },
+        actorId,
+      );
+    }
     return toResponse(row);
   }
 

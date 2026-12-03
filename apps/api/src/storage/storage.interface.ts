@@ -10,7 +10,7 @@ export type UploadInput = {
 export type UploadResult = {
   url: string;
   key: string;
-  provider: "local" | "s3" | "cloudinary";
+  provider: "local" | "s3" | "cloudinary" | "supabase";
   mimeType: string;
   size: number;
 };

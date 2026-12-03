@@ -2,11 +2,12 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Bell, LogOut, Menu, Moon, Sun, UserCircle } from "lucide-react";
+import { LogOut, Menu, Moon, Sun, UserCircle } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useTheme } from "@/components/providers/ThemeProvider";
 import { roleLabel } from "@/lib/auth/permissions";
 import { Logo } from "@/components/ui/Logo";
+import { NotificationBell } from "@/components/notifications/NotificationBell";
 
 export function Topbar({ onOpenSidebar }: { onOpenSidebar: () => void }) {
   const { user, logout } = useAuth();
@@ -50,13 +51,7 @@ export function Topbar({ onOpenSidebar }: { onOpenSidebar: () => void }) {
           )}
         </button>
 
-        <button
-          type="button"
-          aria-label="Notifications"
-          className="hidden xs:inline-flex touch-target rounded-md text-[var(--fg)] focus-ring"
-        >
-          <Bell className="h-5 w-5" aria-hidden />
-        </button>
+        <NotificationBell />
 
         <div className="relative">
           <button
