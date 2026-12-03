@@ -34,8 +34,10 @@ export async function getAboutContent(): Promise<AboutContent> {
   return {
     mission: a.mission || defaultAbout.mission,
     vision: a.vision || defaultAbout.vision,
+    overall: a.overall || defaultAbout.overall,
     objectives: a.objectives?.length ? a.objectives : defaultAbout.objectives,
     values: a.values?.length ? a.values : defaultAbout.values,
+    activities: a.activities?.length ? a.activities : defaultAbout.activities,
   };
 }
 
