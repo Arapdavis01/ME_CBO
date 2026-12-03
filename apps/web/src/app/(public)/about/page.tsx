@@ -11,25 +11,6 @@ export const metadata: Metadata = {
   description: `${siteConfig.fullName} — a registered community-based organisation in ${siteConfig.contact.location}.`,
 };
 
-const focus = [
-  {
-    title: "Tree planting",
-    text: "Growing indigenous and fruit trees with schools, farms and households to restore green cover.",
-  },
-  {
-    title: "Ecosystem restoration",
-    text: "Protecting riverbanks, wetlands and degraded land so water and soil recover.",
-  },
-  {
-    title: "Zero-waste living",
-    text: "Clean-ups, recycling and reuse, including swap-shop exchanges that keep useful items out of the dump.",
-  },
-  {
-    title: "Learning and youth",
-    text: "Environmental education that helps young people and families care for their surroundings.",
-  },
-];
-
 // What the ICT Manager saves under Website content appears here within about a minute.
 export const revalidate = 60;
 
@@ -97,7 +78,9 @@ export default async function AboutPage() {
       {about.objectives.length > 0 && (
         <section aria-labelledby="objectives">
           <h2 id="objectives" className="text-xl font-semibold">Our objectives</h2>
-          <ol className="mt-4 space-y-3">
+          {about.overall && <p className="mt-3">{about.overall}</p>}
+          <h3 className="mt-5 font-semibold">Specific objectives</h3>
+          <ol className="mt-3 space-y-3">
             {about.objectives.map((o, i) => (
               <li key={i} className="flex gap-3 rounded-xl border p-4">
                 <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#14532d] text-sm font-bold text-white">
@@ -124,17 +107,19 @@ export default async function AboutPage() {
         </section>
       )}
 
-      <section aria-labelledby="focus">
-        <h2 id="focus" className="text-xl font-semibold">What we do</h2>
-        <ul className="mt-4 grid gap-4 sm:grid-cols-2">
-          {focus.map((f) => (
-            <li key={f.title} className="rounded-xl border p-4">
-              <h3 className="font-semibold">{f.title}</h3>
-              <p className="mt-1 text-sm">{f.text}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
+      {about.activities.length > 0 && (
+        <section aria-labelledby="focus">
+          <h2 id="focus" className="text-xl font-semibold">What we do</h2>
+          <ul className="mt-4 grid gap-4 sm:grid-cols-2">
+            {about.activities.map((f) => (
+              <li key={f.title} className="rounded-xl border p-4">
+                <h3 className="font-semibold">{f.title}</h3>
+                {f.text && <p className="mt-1 text-sm">{f.text}</p>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section aria-labelledby="join">
         <h2 id="join" className="text-xl font-semibold">Get involved</h2>
@@ -156,6 +141,7 @@ export default async function AboutPage() {
         <h2 id="contact" className="text-xl font-semibold">Contact us</h2>
         <address className="mt-3 not-italic">
           <p>{contact.address}</p>
+          <p>{contact.physical}</p>
           <p>{contact.location}</p>
           <p>
             <a className="underline" href={`tel:${contact.phoneTel}`}>{contact.phone}</a>
