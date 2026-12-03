@@ -2,6 +2,7 @@ import { Injectable, Logger } from "@nestjs/common";
 import { LocalStorageProvider } from "./local.provider";
 import { CloudinaryStorageProvider } from "./cloudinary.provider";
 import { S3StorageProvider } from "./s3.provider";
+import { SupabaseStorageProvider } from "./supabase.provider";
 import type { StorageProvider, UploadInput, UploadResult } from "./storage.interface";
 
 @Injectable()
@@ -13,10 +14,14 @@ export class StorageService {
     local: LocalStorageProvider,
     cloudinary: CloudinaryStorageProvider,
     s3: S3StorageProvider,
+    supabase: SupabaseStorageProvider,
   ) {
-    const which = (process.env.STORAGE_PROVIDER ?? "local").toLowerCase();
+    let which = (process.env.STORAGE_PROVIDER ?? "local").toLowerCase();
+    // Render's disk is wiped on every deploy, so when Supabase is set up and no
+    // other cloud provider was chosen, use Supabase instead of the local disk.
+    if (which === "local" && SupabaseStorageProvider.configured()) which = "supabase";
     this.provider =
-      which === "cloudinary" ? cloudinary : which === "s3" ? s3 : local;
+      which === "cloudinary" ? cloudinary : which === "s3" ? s3 : which === "supabase" ? supabase : local;
     this.logger.log(`Storage provider: ${which}`);
   }
 
