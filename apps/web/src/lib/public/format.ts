@@ -26,6 +26,9 @@ export const CATEGORY_LABELS = {
   PLANTING: "Tree planting",
   AWARENESS: "Awareness",
   MEETING: "Meeting",
+  CAPACITY_BUILDING: "Capacity building",
+  MENTORSHIP: "Mentorship",
+  FIELD_DAY: "Field day",
 } as const;
 
 export const PHASE_LABELS = {
