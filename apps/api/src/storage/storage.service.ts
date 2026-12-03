@@ -19,7 +19,11 @@ export class StorageService {
     let which = (process.env.STORAGE_PROVIDER ?? "local").toLowerCase();
     // Render's disk is wiped on every deploy, so when Supabase is set up and no
     // other cloud provider was chosen, use Supabase instead of the local disk.
-    if (which === "local" && SupabaseStorageProvider.configured()) which = "supabase";
+    // A leftover Cloudinary setting without a real cloud name ("Invalid cloud_name") is ignored too.
+    const cloudinaryReady = Boolean(process.env.CLOUDINARY_CLOUD_NAME && process.env.CLOUDINARY_API_KEY);
+    if (SupabaseStorageProvider.configured() && (which === "local" || (which === "cloudinary" && !cloudinaryReady))) {
+      which = "supabase";
+    }
     this.provider =
       which === "cloudinary" ? cloudinary : which === "s3" ? s3 : which === "supabase" ? supabase : local;
     this.logger.log(`Storage provider: ${which}`);
