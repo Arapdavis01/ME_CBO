@@ -559,3 +559,11 @@ model EventGuest {
   @@unique([eventId, phone])
   @@index([eventId])
 }
+// Paste at the END of apps/api/prisma/schema.prisma
+
+model SiteContent {
+  key         String   @id
+  value       Json
+  updatedAt   DateTime @default(now()) @updatedAt
+  updatedById String?  @db.Uuid
+}
