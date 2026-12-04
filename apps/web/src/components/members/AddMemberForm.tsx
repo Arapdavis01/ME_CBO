@@ -25,16 +25,18 @@ const schema = z.object({
     .trim()
     .regex(/^\+?[0-9 ()-]{7,20}$/, "Enter a valid phone number")
     .or(z.literal("")),
-  role: z.enum(["MEMBER", "TEAM_LEAD", "OPERATIONS_ADMIN", "FINANCE_ADMIN", "ICT_MANAGER"]),
+  role: z.enum(["MEMBER", "COMMITTEE_MEMBER", "ASSISTANT_SECRETARY", "VICE_CHAIRPERSON", "OPERATIONS_ADMIN", "FINANCE_ADMIN", "ICT_MANAGER"]),
   location: z.string().trim().max(120).optional(),
 });
 type FormValues = z.infer<typeof schema>;
 
 const ROLE_LABELS: Record<CreatableRole, string> = {
   MEMBER: "Member",
-  TEAM_LEAD: "Team lead",
-  OPERATIONS_ADMIN: "Operations admin",
-  FINANCE_ADMIN: "Finance admin",
+  COMMITTEE_MEMBER: "Committee Member",
+  ASSISTANT_SECRETARY: "Assistant Secretary",
+  VICE_CHAIRPERSON: "Vice-Chairperson",
+  OPERATIONS_ADMIN: "Secretary",
+  FINANCE_ADMIN: "Treasurer",
   ICT_MANAGER: "ICT Manager",
 };
 
@@ -46,8 +48,8 @@ export function AddMemberForm() {
   // Only a super admin can add another administrator.
   const roles: CreatableRole[] =
     viewerRole === "SUPER_ADMIN"
-      ? ["MEMBER", "TEAM_LEAD", "OPERATIONS_ADMIN", "FINANCE_ADMIN", "ICT_MANAGER"]
-      : ["MEMBER", "TEAM_LEAD"];
+      ? ["MEMBER", "COMMITTEE_MEMBER", "ASSISTANT_SECRETARY", "VICE_CHAIRPERSON", "OPERATIONS_ADMIN", "FINANCE_ADMIN", "ICT_MANAGER"]
+      : ["MEMBER"];
 
   const {
     register,
