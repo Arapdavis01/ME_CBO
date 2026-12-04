@@ -57,7 +57,8 @@ export type Permission =
   | "petitions:manage"
   | "projects:manage"
   | "announcements:manage"
-  | "blog:write";
+  | "blog:write"
+  | "notifications:send";
 
 const ROLES: Record<Role, Permission[]> = {
   SUPER_ADMIN: [
@@ -69,7 +70,7 @@ const ROLES: Record<Role, Permission[]> = {
     "swap:read", "swap:create", "learning:read", "learning:manage",
     "finance:read", "finance:manage", "finance:approve", "donations:read",
     "admin:users:manage", "admin:audit:read",
-    "petitions:manage",
+    "petitions:manage", "notifications:send",
   ],
   OPERATIONS_ADMIN: [
     "events:read", "events:create", "events:update", "events:delete", "events:checkin", "events:proof:verify",
@@ -77,7 +78,7 @@ const ROLES: Record<Role, Permission[]> = {
     "members:read", "members:directory", "members:approve", "members:create",
     "inventory:read", "inventory:checkout", "inventory:approve", "inventory:manage",
     "incidents:read", "incidents:create", "incidents:resolve",
-    "swap:read", "learning:read", "learning:manage", "petitions:manage",
+    "swap:read", "learning:read", "learning:manage", "petitions:manage", "notifications:send",
   ],
   FINANCE_ADMIN: [
     "events:read", "impact:read", "impact:read:all", "members:read", "members:directory",
@@ -122,7 +123,7 @@ const ROLES: Record<Role, Permission[]> = {
     "events:read", "events:create", "events:update", "events:delete",
     "impact:read", "members:read", "members:directory", "members:approve",
     "swap:read", "learning:read", "learning:manage",
-    "projects:manage", "announcements:manage", "blog:write",
+    "projects:manage", "announcements:manage", "blog:write", "notifications:send",
     "admin:users:manage", "admin:roles:manage", "admin:audit:read", "admin:settings:manage",
   ],
   PUBLIC: [],
