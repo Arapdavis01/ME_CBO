@@ -185,9 +185,13 @@ export class FinanceService {
     if (reference) {
       const dup = await this.prisma.financeEntry.findFirst({
         where: { reference: { equals: reference, mode: "insensitive" }, kind, status: { not: "VOIDED" } },
-        select: { id: true },
+        select: { id: true, entryDate: true, party: true, amountKes: true, status: true },
       });
-      if (dup) throw new BadRequestException(`The reference ${reference} has already been recorded`);
+      if (dup) {
+        throw new BadRequestException(
+          `The reference ${reference} was already recorded on ${dayOf(dup.entryDate)} (${dup.party || "no name"}, ${kes(dup.amountKes)}, ${dup.status.toLowerCase()}). Check the ${kind === "INCOME" ? "Income" : "Expenses"} list. If it was a mistake, void that entry first.`,
+        );
+      }
     }
 
     const me = await this.prisma.user.findUnique({ where: { id: actor.id }, select: { fullName: true } });

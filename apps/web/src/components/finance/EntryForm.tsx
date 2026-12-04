@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { useCreateEntry, useFinanceConfig, useMemberPayments } from "@/hooks/useFinance";
@@ -41,6 +41,7 @@ export function EntryForm({
   const [memberQ, setMemberQ] = useState("");
   const [year, setYear] = useState(String(new Date().getFullYear()));
   const [error, setError] = useState("");
+  const sending = useRef(false); // stops a double tap from saving twice
 
   const needsMember = isIncome && memberCats.includes(category);
   const { data: mdata } = useMemberPayments();
@@ -65,6 +66,8 @@ export function EntryForm({
     if (!Number.isInteger(n) || n < 1) return setError("Enter the amount in whole shillings.");
     if (needsMember && !memberId) return setError("Choose the member who paid.");
     if (!isIncome && !party.trim()) return setError("Say who was paid.");
+    if (sending.current) return;
+    sending.current = true;
     create.mutate(
       {
         kind,
@@ -78,7 +81,12 @@ export function EntryForm({
         periodYear: category === "ANNUAL_SUBSCRIPTION" ? Number(year) : undefined,
         note: note.trim() || undefined,
       },
-      { onSuccess: onClose },
+      {
+        onSuccess: onClose,
+        onSettled: () => {
+          sending.current = false;
+        },
+      },
     );
   };
 
