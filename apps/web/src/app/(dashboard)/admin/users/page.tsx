@@ -24,6 +24,8 @@ const ASSIGNABLE: Role[] = [
   "SUPER_ADMIN",
 ];
 
+const PAGE_SIZE = 7;
+
 export default function UsersPage() {
   const { user: me } = useAuth();
   const { can } = usePermissions();
@@ -36,7 +38,7 @@ export default function UsersPage() {
 
   const { data: result, isLoading } = useQuery({
     queryKey: ["admin", "users", q, page],
-    queryFn: () => adminApi.users(q.trim(), page, 20),
+    queryFn: () => adminApi.users(q.trim(), page, PAGE_SIZE),
     enabled: allowed,
     placeholderData: (prev) => prev,
   });
@@ -202,7 +204,7 @@ export default function UsersPage() {
       ) : (
         <ul className="mt-4 space-y-2">{data.map(row)}</ul>
       )}
-      {result && <Pagination page={result.page} pages={result.pages} total={result.total} pageSize={20} onChange={setPage} />}
+      {result && <Pagination page={result.page} pages={result.pages} total={result.total} pageSize={PAGE_SIZE} onChange={setPage} />}
     </div>
   );
 }
