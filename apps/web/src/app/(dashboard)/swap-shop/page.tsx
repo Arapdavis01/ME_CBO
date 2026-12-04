@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmDialog } from "@/components/ui/dialogs";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
@@ -279,8 +280,8 @@ function ListingCard({
               <Button
                 size="sm"
                 variant="outline"
-                onClick={() => {
-                  if (confirm("Remove this listing?")) remove.mutate();
+                onClick={async () => {
+                  if (await confirmDialog("Remove this listing?", { confirmLabel: "Remove" })) remove.mutate();
                 }}
                 disabled={remove.isPending}
               >
