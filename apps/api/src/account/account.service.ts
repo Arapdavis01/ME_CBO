@@ -16,7 +16,7 @@ import type { Role } from "@prisma/client";
 import type { ChangePasswordDto, MfaActionDto, UpdateProfileDto } from "./dto/account.dto";
 
 /** Same list as auth.service.ts: these roles may not switch MFA off. */
-const MFA_REQUIRED_ROLES: Role[] = ["SUPER_ADMIN", "OPERATIONS_ADMIN", "FINANCE_ADMIN", "ICT_MANAGER"];
+const MFA_REQUIRED_ROLES: Role[] = ["SUPER_ADMIN", "OPERATIONS_ADMIN", "FINANCE_ADMIN", "ICT_MANAGER", "VICE_CHAIRPERSON", "ASSISTANT_SECRETARY"];
 
 function describeAgent(ua: string | null): string {
   if (!ua) return "Unknown device";

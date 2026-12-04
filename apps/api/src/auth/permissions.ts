@@ -130,12 +130,37 @@ export const ROLE_DEFAULTS: Record<Role, Permission[]> = {
     "inventory:read","inventory:approve",
     "finance:read","finance:manage","finance:approve","donations:read",
   ],
+  // Retired ("Field Officer"): no longer offered or assigned. Kept only because the database enum still has it.
   TEAM_LEAD: [
-    "events:read","events:update","events:checkin","events:proof:verify",
-    "impact:read","impact:log","impact:record","members:read",
+    "events:read","events:checkin","impact:read","impact:log",
+    "members:read","inventory:read","incidents:create",
+    "swap:read","swap:create","learning:read",
+  ],
+  // Deputy of the Chairperson: a little less (no deleting events, no certificates, no admin, no recording money).
+  VICE_CHAIRPERSON: [
+    "events:read","events:create","events:update","events:checkin","events:proof:verify",
+    "impact:read","impact:read:all","impact:log","impact:record",
+    "members:read","members:directory","members:approve",
+    "inventory:read","inventory:checkout","inventory:approve",
+    "incidents:read","incidents:create","incidents:resolve",
+    "swap:read","swap:create","learning:read",
+    "finance:read","finance:approve",
+  ],
+  // Supports the Secretary: a little less (cannot approve members or manage inventory and learning).
+  ASSISTANT_SECRETARY: [
+    "events:read","events:create","events:update","events:checkin",
+    "impact:read","impact:read:all","impact:log","impact:record",
+    "members:read","members:directory",
     "inventory:read","inventory:checkout",
     "incidents:read","incidents:create",
-    "swap:read","learning:read",
+    "swap:read","swap:create","learning:read",
+  ],
+  // Monitors programmes and represents members. Finance and member approvals can be granted by the ICT Manager.
+  COMMITTEE_MEMBER: [
+    "events:read","events:checkin","impact:read","impact:read:all","impact:log",
+    "members:read","members:directory","inventory:read",
+    "incidents:read","incidents:create",
+    "swap:read","swap:create","learning:read",
   ],
   MEMBER: [
     "events:read","events:checkin","impact:read","impact:log",
@@ -151,15 +176,21 @@ export const ROLE_DEFAULTS: Record<Role, Permission[]> = {
   ],
 };
 
-export const ROLE_LIST = Object.keys(ROLE_DEFAULTS) as Role[];
+/** Roles that no longer exist in the organisation. They stay in the database enum but are hidden everywhere. */
+export const RETIRED_ROLES: Role[] = ["TEAM_LEAD"];
+
+export const ROLE_LIST = (Object.keys(ROLE_DEFAULTS) as Role[]).filter((r) => !RETIRED_ROLES.includes(r));
 
 export const ROLE_LABELS: Record<Role, string> = {
   SUPER_ADMIN: "Chairperson / CEO",
   OPERATIONS_ADMIN: "Secretary",
   FINANCE_ADMIN: "Treasurer",
-  TEAM_LEAD: "Field Officer",
+  TEAM_LEAD: "Field Officer (retired)",
   MEMBER: "Member / Volunteer",
   ICT_MANAGER: "ICT Manager",
+  VICE_CHAIRPERSON: "Vice-Chairperson",
+  ASSISTANT_SECRETARY: "Assistant Secretary",
+  COMMITTEE_MEMBER: "Committee Member",
 };
 
 /**

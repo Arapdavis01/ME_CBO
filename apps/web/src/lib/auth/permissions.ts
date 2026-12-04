@@ -13,6 +13,9 @@ export type Role =
   | "TEAM_LEAD"
   | "MEMBER"
   | "ICT_MANAGER"
+  | "VICE_CHAIRPERSON"
+  | "ASSISTANT_SECRETARY"
+  | "COMMITTEE_MEMBER"
   | "PUBLIC";
 
 export type Permission =
@@ -81,12 +84,34 @@ const ROLES: Record<Role, Permission[]> = {
     "inventory:read", "inventory:approve",
     "finance:read", "finance:manage", "finance:approve", "donations:read",
   ],
+  // Retired ("Field Officer"): no longer offered or assigned.
   TEAM_LEAD: [
-    "events:read", "events:update", "events:checkin", "events:proof:verify",
-    "impact:read", "impact:log", "impact:record", "members:read",
+    "events:read", "events:checkin", "impact:read", "impact:log",
+    "members:read", "inventory:read", "incidents:create",
+    "swap:read", "swap:create", "learning:read",
+  ],
+  VICE_CHAIRPERSON: [
+    "events:read", "events:create", "events:update", "events:checkin", "events:proof:verify",
+    "impact:read", "impact:read:all", "impact:log", "impact:record",
+    "members:read", "members:directory", "members:approve",
+    "inventory:read", "inventory:checkout", "inventory:approve",
+    "incidents:read", "incidents:create", "incidents:resolve",
+    "swap:read", "swap:create", "learning:read",
+    "finance:read", "finance:approve",
+  ],
+  ASSISTANT_SECRETARY: [
+    "events:read", "events:create", "events:update", "events:checkin",
+    "impact:read", "impact:read:all", "impact:log", "impact:record",
+    "members:read", "members:directory",
     "inventory:read", "inventory:checkout",
     "incidents:read", "incidents:create",
-    "swap:read", "learning:read",
+    "swap:read", "swap:create", "learning:read",
+  ],
+  COMMITTEE_MEMBER: [
+    "events:read", "events:checkin", "impact:read", "impact:read:all", "impact:log",
+    "members:read", "members:directory", "inventory:read",
+    "incidents:read", "incidents:create",
+    "swap:read", "swap:create", "learning:read",
   ],
   MEMBER: [
     "events:read", "events:checkin", "impact:read", "impact:log",
@@ -135,8 +160,11 @@ export const roleLabel: Record<Role, string> = {
   SUPER_ADMIN: "Chairperson / CEO",
   OPERATIONS_ADMIN: "Secretary",
   FINANCE_ADMIN: "Treasurer",
-  TEAM_LEAD: "Field Officer",
+  TEAM_LEAD: "Field Officer (retired)",
   MEMBER: "Member / Volunteer",
   ICT_MANAGER: "ICT Manager",
+  VICE_CHAIRPERSON: "Vice-Chairperson",
+  ASSISTANT_SECRETARY: "Assistant Secretary",
+  COMMITTEE_MEMBER: "Committee Member",
   PUBLIC: "Guest",
 };
