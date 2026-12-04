@@ -107,8 +107,7 @@ export class MembersController {
   @RequirePermissions("members:directory")
   @ApiOperation({ summary: "Directory — search + filters (admins)" })
   async list(@Query() q: DirectoryQueryDto) {
-    const items = await this.members.directory(q);
-    return { items };
+    return this.members.directory(q);
   }
 
   /** Admin adds a member directly. They receive an email to set their own password. */
