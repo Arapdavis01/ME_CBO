@@ -620,3 +620,43 @@ model NewsletterSubscriber {
   unsubscribedAt DateTime?
   createdAt      DateTime  @default(now())
 }
+// Paste at the END of apps/api/prisma/schema.prisma
+
+model FinanceEntry {
+  id             String    @id @default(uuid()) @db.Uuid
+  kind           String
+  category       String
+  amountKes      Int
+  entryDate      DateTime  @db.Date
+  method         String    @default("CASH")
+  reference      String?
+  party          String    @default("")
+  memberId       String?   @db.Uuid
+  periodYear     Int?
+  note           String?
+  status         String    @default("RECORDED")
+  createdById    String?   @db.Uuid
+  createdByName  String    @default("")
+  reviewedById   String?   @db.Uuid
+  reviewedByName String?
+  reviewedAt     DateTime?
+  reviewNote     String?
+  voidedAt       DateTime?
+  voidReason     String?
+  createdAt      DateTime  @default(now())
+
+  @@index([kind, entryDate(sort: Desc)])
+  @@index([status])
+  @@index([memberId])
+}
+
+model FinanceBudget {
+  id        String   @id @default(uuid()) @db.Uuid
+  year      Int
+  kind      String
+  category  String
+  amountKes Int
+  updatedAt DateTime @default(now()) @updatedAt
+
+  @@unique([year, kind, category])
+}
