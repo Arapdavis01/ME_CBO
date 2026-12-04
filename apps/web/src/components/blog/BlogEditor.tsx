@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmDialog } from "@/components/ui/dialogs";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -373,7 +374,7 @@ export function BlogEditor({ post }: { post?: BlogPost }) {
       <div className="sticky bottom-0 z-30 -mx-1 rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)]/95 px-4 py-3 shadow-lg backdrop-blur">
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-3">
           {post ? (
-            <Button type="button" variant="ghost" className="text-red-600" onClick={() => { if (window.confirm("Delete this story for good?")) remove.mutate(); }} loading={remove.isPending}>
+            <Button type="button" variant="ghost" className="text-red-600" onClick={async () => { if (await confirmDialog("Delete this story for good?", { confirmLabel: "Delete story" })) remove.mutate(); }} loading={remove.isPending}>
               <Trash2 className="mr-1 h-4 w-4" aria-hidden /> Delete
             </Button>
           ) : <span />}
