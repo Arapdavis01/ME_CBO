@@ -8,6 +8,9 @@ export const ROLE_VALUES = [
   "TEAM_LEAD",
   "MEMBER",
   "ICT_MANAGER",
+  "VICE_CHAIRPERSON",
+  "ASSISTANT_SECRETARY",
+  "COMMITTEE_MEMBER",
 ] as const;
 
 export class SetRolePermissionsDto {
