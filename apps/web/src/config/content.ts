@@ -57,7 +57,7 @@ export const defaultAbout: AboutContent = {
     },
     {
       title: "Permaculture and climate-smart agriculture",
-      text: "Multi-storey and vertical gardens, kitchen gardens, food forests, agroforestry, composting, mulching, rainwater harvesting, water-efficient irrigation, soil restoration, natural pest management, indigenous and climate-resilient crops, and integrated crop-livestock systems.",
+      text: "Multi-storey and vertical gardens, kitchen gardens, food forests, agroforestry, composting, mulching, rainwater harvesting, water-efficient irrigation, soil restoration, natural pest management, indigenous and climate-resilient crops, and integrated crop-livestock systems, in participating schools, churches and households.",
     },
     {
       title: "Sustainable livelihoods",

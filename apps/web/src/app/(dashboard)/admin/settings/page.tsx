@@ -34,7 +34,7 @@ export default function AdminSettingsPage() {
     defaultValues: {
       organizationName: "Mosoriot Environmental CBO",
       motto: "Caring for Creation, Sustaining Our Future",
-      contactEmail: "info@mecbo.org",
+      contactEmail: "mosoriotenvironmentalcbo@gmail.com",
       contactPhone: "0741 835 028",
       allowPublicPetitions: true,
       requireMfaForAdmins: true,

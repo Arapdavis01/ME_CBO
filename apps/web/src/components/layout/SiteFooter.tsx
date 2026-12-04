@@ -49,7 +49,16 @@ export function SiteFooter() {
         <div>
           <h2 className="text-sm font-semibold text-[var(--fg)]">Contact</h2>
           <ul className="mt-3 space-y-2 text-sm text-[var(--fg-muted)]">
-            <li className="flex gap-2"><MapPin className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />{contact.address}</li>
+            <li className="flex gap-2">
+              <MapPin className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+              <span>
+                {contact.address}
+                <br />
+                {contact.physical},
+                <br />
+                {contact.location}
+              </span>
+            </li>
             <li className="flex gap-2">
               <Phone className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
               <a href={`tel:${contact.phoneTel}`} className="hover:underline">{contact.phone}</a>
