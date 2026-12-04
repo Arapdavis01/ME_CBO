@@ -34,10 +34,13 @@ export default function ForgotPasswordPage() {
       setSentTo(clean);
     } catch (err) {
       console.error("Password reset request error:", err);
+      const status = (err as { status?: number })?.status;
       setError(
-        (err as { status?: number })?.status === 429
+        status === 429
           ? "Too many requests. Please wait a minute and try again."
-          : "We could not send the request. Please try again.",
+          : status === 400 || status === 403 || status === 404
+            ? (err as Error).message
+            : "We could not send the request. Please try again.",
       );
     } finally {
       setBusy(false);
@@ -62,9 +65,9 @@ export default function ForgotPasswordPage() {
                 Check your email
               </h1>
               <p className="text-sm text-[var(--fg-muted)]">
-                If an account exists for <strong>{sentTo}</strong>, a password
-                reset link is on its way. It expires in 30 minutes. Check your
-                spam folder if you do not see it.
+                A password reset link has been sent to <strong>{sentTo}</strong>.
+                It expires in 30 minutes. Check your spam folder if you do not
+                see it.
               </p>
               <Button
                 type="button"
