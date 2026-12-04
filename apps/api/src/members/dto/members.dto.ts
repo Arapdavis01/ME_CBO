@@ -149,6 +149,14 @@ export class DirectoryQueryDto {
   @ApiPropertyOptional({ enum: ROLE_VALUES })
   @IsOptional() @IsIn(ROLE_VALUES)
   role?: Role;
+
+  @ApiPropertyOptional()
+  @IsOptional() @IsString() @Matches(/^\d{1,5}$/)
+  page?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional() @IsString() @Matches(/^\d{1,3}$/)
+  limit?: string;
 }
 
 /* ─── Self profile update ───────────────────────────────────── */
