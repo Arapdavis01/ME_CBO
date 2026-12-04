@@ -73,7 +73,7 @@ export default function MembersPage() {
 function Directory() {
   const [q, setQ] = useState("");
   const [page, setPage] = useState(1);
-  const PAGE_SIZE = 20;
+  const PAGE_SIZE = 7;
   const { data: result, isLoading } = useQuery({
     queryKey: ["members", q, page],
     queryFn: () => membersApi.list({ q, page, limit: PAGE_SIZE }),
