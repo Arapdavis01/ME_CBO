@@ -3,7 +3,9 @@ import { api } from "./client";
 
 export type CreatableRole =
   | "MEMBER"
-  | "TEAM_LEAD"
+  | "COMMITTEE_MEMBER"
+  | "ASSISTANT_SECRETARY"
+  | "VICE_CHAIRPERSON"
   | "OPERATIONS_ADMIN"
   | "FINANCE_ADMIN"
   | "ICT_MANAGER";
