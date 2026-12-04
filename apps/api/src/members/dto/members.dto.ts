@@ -35,6 +35,9 @@ const ROLE_VALUES = [
   "TEAM_LEAD",
   "MEMBER",
   "ICT_MANAGER",
+  "VICE_CHAIRPERSON",
+  "ASSISTANT_SECRETARY",
+  "COMMITTEE_MEMBER",
 ] as const;
 
 const PHONE_RE = /^\+?[0-9 ()-]{7,20}$/;
@@ -88,7 +91,9 @@ export class VerifyEmailDto {
 /** Roles an admin may assign when adding someone. SUPER_ADMIN is never created here. */
 export const CREATABLE_ROLES = [
   "MEMBER",
-  "TEAM_LEAD",
+  "COMMITTEE_MEMBER",
+  "ASSISTANT_SECRETARY",
+  "VICE_CHAIRPERSON",
   "OPERATIONS_ADMIN",
   "FINANCE_ADMIN",
   "ICT_MANAGER",
