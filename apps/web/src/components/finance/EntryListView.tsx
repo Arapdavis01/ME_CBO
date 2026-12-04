@@ -1,5 +1,6 @@
 "use client";
 
+import { promptDialog } from "@/components/ui/dialogs";
 import { useState } from "react";
 import { Ban, Check, Download, Search, X } from "lucide-react";
 import { useApproveEntry, useEntries, useFinanceConfig, useRejectEntry, useVoidEntry } from "@/hooks/useFinance";
@@ -36,9 +37,9 @@ export function EntryListView({ kind }: { kind: FinanceKind }) {
   const voidIt = useVoidEntry();
   const busy = approve.isPending || reject.isPending || voidIt.isPending;
 
-  const ask = (text: string): string | null => {
-    const r = window.prompt(text);
-    return r && r.trim().length >= 3 ? r.trim() : null;
+  const ask = async (text: string, title: string, confirmLabel: string): Promise<string | null> => {
+    const r = await promptDialog(text, { title, confirmLabel, danger: true, required: true, minLength: 3 });
+    return r && r.length >= 3 ? r : null;
   };
 
   const exportCsv = async () => {
@@ -58,14 +59,14 @@ export function EntryListView({ kind }: { kind: FinanceKind }) {
           <button key="a" type="button" disabled={busy || !!mine} title={mine ? "You recorded this, so another officer must approve it" : "Approve"} onClick={() => approve.mutate(e.id)} className="inline-flex items-center gap-1 rounded-lg border border-green-600/40 px-2.5 py-1.5 text-xs font-semibold text-green-700 disabled:opacity-40">
             <Check className="h-3.5 w-3.5" aria-hidden /> Approve
           </button>,
-          <button key="r" type="button" disabled={busy || !!mine} onClick={() => { const r = ask("Why is this expense rejected?"); if (r) reject.mutate({ id: e.id, reason: r }); }} className="inline-flex items-center gap-1 rounded-lg border border-red-600/40 px-2.5 py-1.5 text-xs font-semibold text-red-700 disabled:opacity-40">
+          <button key="r" type="button" disabled={busy || !!mine} onClick={async () => { const r = await ask("Why is this expense rejected?", "Reject expense", "Reject"); if (r) reject.mutate({ id: e.id, reason: r }); }} className="inline-flex items-center gap-1 rounded-lg border border-red-600/40 px-2.5 py-1.5 text-xs font-semibold text-red-700 disabled:opacity-40">
             <X className="h-3.5 w-3.5" aria-hidden /> Reject
           </button>,
         );
       }
       if (e.status !== "VOIDED" && e.status !== "REJECTED") {
         out.push(
-          <button key="v" type="button" disabled={busy} onClick={() => { const r = ask("Why is this entry being voided? (it stays on record as voided)"); if (r) voidIt.mutate({ id: e.id, reason: r }); }} className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] px-2.5 py-1.5 text-xs font-medium text-[var(--fg-muted)]">
+          <button key="v" type="button" disabled={busy} onClick={async () => { const r = await ask("Why is this entry being voided? It stays on record as voided.", "Void entry", "Void"); if (r) voidIt.mutate({ id: e.id, reason: r }); }} className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] px-2.5 py-1.5 text-xs font-medium text-[var(--fg-muted)]">
             <Ban className="h-3.5 w-3.5" aria-hidden /> Void
           </button>,
         );
