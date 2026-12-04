@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 import { Bell, BookOpen, CalendarDays, CheckCheck, Megaphone, UserPlus } from "lucide-react";
 import { notificationsApi, type NotificationItem } from "@/lib/api/notifications.api";
 import { cn } from "@/lib/utils";
@@ -33,7 +34,8 @@ export function NotificationBell() {
   const count = useQuery({
     queryKey: ["notifications", "count"],
     queryFn: notificationsApi.count,
-    refetchInterval: 60_000,
+    refetchInterval: 5_000, // near-instant: a new notice shows within seconds
+    refetchIntervalInBackground: false,
     refetchOnWindowFocus: true,
     retry: false,
   });
@@ -65,6 +67,18 @@ export function NotificationBell() {
   }, [open]);
 
   const unread = count.data?.unread ?? 0;
+
+  // When the number goes up, refresh the open list and tell the person.
+  const last = useRef<number | null>(null);
+  useEffect(() => {
+    if (count.data === undefined) return;
+    const prev = last.current;
+    last.current = count.data.unread;
+    if (prev !== null && count.data.unread > prev) {
+      void qc.invalidateQueries({ queryKey: ["notifications", "list"] });
+      toast.info("You have a new notification");
+    }
+  }, [count.data, qc]);
   const items: NotificationItem[] = list.data?.items ?? [];
 
   const openItem = (n: NotificationItem) => {
