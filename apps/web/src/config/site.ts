@@ -21,7 +21,7 @@ export const siteConfig = {
     phoneTel: "+254741835028",
     email: "mosoriotenvironmentalcbo@gmail.com",
     location: "Mosoriot, Nandi County, Kenya",
-    physical: "Next to Cheptarit Polytechnic, near the Assistant County Commissioner's office, Mosoriot",
+    physical: "opposite AIC Kosirai Plaza, behind Skylink Print Center, Mosoriot",
   },
   /**
    * Legal standing. Fill in `registrationNumber` and `registeredYear` from your
