@@ -293,4 +293,61 @@ export class AdminService {
     });
     return { ok: true, message, emailSent };
   }
+
+  /* ─── Change a member's sign-in email ───────────────────── */
+
+  async changeEmail(id: string, rawEmail: string, actor: Actor) {
+    if (id === actor.sub) {
+      throw new ForbiddenException("Ask another administrator to change your own email");
+    }
+    const target = await this.prisma.user.findUnique({ where: { id } });
+    if (!target) throw new NotFoundException("User not found");
+    if (target.role === "SUPER_ADMIN" && actor.role !== "SUPER_ADMIN") {
+      throw new ForbiddenException("Only the Chairperson can change the Chairperson's email");
+    }
+    const email = rawEmail.trim().toLowerCase();
+    const oldEmail = target.email;
+    if (email === oldEmail.toLowerCase()) {
+      throw new BadRequestException("That is already this person's email");
+    }
+    const taken = await this.prisma.user.findFirst({ where: { email, NOT: { id } } });
+    if (taken) throw new BadRequestException("Another account already uses that email");
+
+    await this.prisma.$transaction([
+      this.prisma.user.update({ where: { id }, data: { email } }),
+      this.prisma.refreshToken.updateMany({
+        where: { userId: id, revokedAt: null },
+        data: { revokedAt: new Date() },
+      }),
+      this.prisma.passwordReset.updateMany({
+        where: { userId: id, usedAt: null },
+        data: { usedAt: new Date() },
+      }),
+    ]);
+    await Promise.allSettled([
+      this.redis.del(`fail:login:${oldEmail.toLowerCase()}`),
+      this.redis.del(`lock:login:${oldEmail.toLowerCase()}`),
+    ]);
+
+    void this.email.sendNotice(oldEmail, "Your ME_CBO email was changed", {
+      heading: "Sign-in email changed",
+      lines: [
+        `An administrator changed the sign-in email on your ME_CBO account to ${email} and signed you out.`,
+        "If you did not ask for this, contact your ICT Manager straight away.",
+      ],
+    });
+    void this.email.sendNotice(email, "This is now your ME_CBO sign-in email", {
+      heading: "Welcome to your new email",
+      lines: [
+        "Your ME_CBO account now uses this address. Sign in with it from now on; your password has not changed.",
+      ],
+    });
+    void this.audit.record({
+      actorId: actor.sub,
+      action: "admin.user.email-change",
+      target: id,
+      metadata: { from: oldEmail, to: email },
+    });
+    return { ok: true, message: `Email changed to ${email}. The person was signed out.`, email };
+  }
 }
