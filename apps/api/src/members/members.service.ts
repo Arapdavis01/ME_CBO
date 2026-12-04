@@ -314,7 +314,7 @@ export class MembersService {
   /* ─────────────────────────────────────────────────────────── */
   /*  Directory (any authenticated member)                      */
   /* ─────────────────────────────────────────────────────────── */
-  async directory(dto: DirectoryQueryDto): Promise<MemberResponse[]> {
+  async directory(dto: DirectoryQueryDto): Promise<{ items: MemberResponse[]; total: number; page: number; pages: number }> {
     const where: Prisma.UserWhereInput = {
       status: "ACTIVE",
       ...(dto.role ? { role: dto.role as Role } : {}),
@@ -330,18 +330,30 @@ export class MembersService {
         : {}),
     };
 
-    const users = await this.prisma.user.findMany({
-      where,
-      orderBy: { fullName: "asc" },
-      take: 200,
-      select: {
-        id: true, fullName: true, email: true, phone: true,
-        role: true, status: true, createdAt: true,
-        skills: true, location: true, avatarUrl: true,
-      },
-    });
+    const limit = Math.min(Math.max(Number(dto.limit) || 20, 1), 100);
+    const page = Math.max(Number(dto.page) || 1, 1);
 
-    return users.map((u) => this.toMemberResponse(u));
+    const [total, users] = await Promise.all([
+      this.prisma.user.count({ where }),
+      this.prisma.user.findMany({
+        where,
+        orderBy: { fullName: "asc" },
+        skip: (page - 1) * limit,
+        take: limit,
+        select: {
+          id: true, fullName: true, email: true, phone: true,
+          role: true, status: true, createdAt: true,
+          skills: true, location: true, avatarUrl: true,
+        },
+      }),
+    ]);
+
+    return {
+      items: users.map((u) => this.toMemberResponse(u)),
+      total,
+      page,
+      pages: Math.max(1, Math.ceil(total / limit)),
+    };
   }
 
   /* ─────────────────────────────────────────────────────────── */

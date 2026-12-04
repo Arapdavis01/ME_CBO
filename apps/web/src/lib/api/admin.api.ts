@@ -55,8 +55,10 @@ export const adminApi = {
     api.patch<RolesResponse>(`/admin/roles/${role}`, { permissions }),
   resetRole: (role: string) => api.post<RolesResponse>(`/admin/roles/${role}/reset`),
 
-  users: (q = "") =>
-    api.get<{ items: AdminUser[] }>(`/admin/users${q ? `?q=${encodeURIComponent(q)}` : ""}`),
+  users: (q = "", page = 1, limit = 20) =>
+    api.get<{ items: AdminUser[]; total: number; page: number; pages: number }>(
+      `/admin/users?page=${page}&limit=${limit}${q ? `&q=${encodeURIComponent(q)}` : ""}`,
+    ),
   emailStatus: () => api.get<EmailStatus>("/admin/email/status"),
   emailTest: (to: string) => api.post<{ ok: boolean; message: string }>("/admin/email/test", { to }),
   recover: (id: string, action: RecoveryAction) =>

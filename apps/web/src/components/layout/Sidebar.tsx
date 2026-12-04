@@ -213,7 +213,7 @@ export function Sidebar({
       {/* ---------------------------------------------------------------- */}
       {/*  Desktop sidebar                                                 */}
       {/* ---------------------------------------------------------------- */}
-      <aside className="no-print hidden w-60 shrink-0 flex-col border-r border-[var(--border)] bg-[var(--bg-elevated)] lg:flex">
+      <aside className="no-print hidden w-60 shrink-0 flex-col border-r border-[var(--border)] bg-[var(--bg-elevated)] lg:sticky lg:top-0 lg:flex lg:h-[100dvh] lg:self-start">
         <div className="flex items-center border-b border-[var(--border)] px-4 py-4">
           {/* The logo image already contains the name "ME CBO" */}
           <Logo height={64} href="/dashboard" />
