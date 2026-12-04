@@ -11,6 +11,7 @@ import { Card, CardBody } from "@/components/ui/Card";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { Pagination } from "@/components/ui/Pagination";
 
 type MembersSummary = {
   activeMembers: number;
@@ -71,10 +72,14 @@ export default function MembersPage() {
 
 function Directory() {
   const [q, setQ] = useState("");
-  const { data, isLoading } = useQuery({
-    queryKey: ["members", q],
-    queryFn: async () => (await membersApi.list({ q })).items,
+  const [page, setPage] = useState(1);
+  const PAGE_SIZE = 20;
+  const { data: result, isLoading } = useQuery({
+    queryKey: ["members", q, page],
+    queryFn: () => membersApi.list({ q, page, limit: PAGE_SIZE }),
+    placeholderData: (prev) => prev,
   });
+  const data = result?.items;
 
   return (
     <>
@@ -85,7 +90,10 @@ function Directory() {
         />
         <input
           value={q}
-          onChange={(e) => setQ(e.target.value)}
+          onChange={(e) => {
+            setQ(e.target.value);
+            setPage(1);
+          }}
           placeholder="Search name, skill, or location…"
           className="w-full min-h-[44px] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-elevated)] py-2.5 pl-10 pr-3 text-[16px] text-[var(--fg)] focus:border-[var(--accent)] focus-ring"
         />
@@ -126,6 +134,9 @@ function Directory() {
             </li>
           ))}
         </ul>
+      )}
+      {result && (
+        <Pagination page={result.page} pages={result.pages} total={result.total} pageSize={PAGE_SIZE} onChange={setPage} />
       )}
     </>
   );
