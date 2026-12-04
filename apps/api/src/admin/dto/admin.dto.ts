@@ -1,4 +1,4 @@
-import { ArrayMaxSize, IsArray, IsIn, IsOptional, IsString, Matches, MaxLength } from "class-validator";
+import { ArrayMaxSize, IsArray, IsEmail, IsIn, IsOptional, IsString, Matches, MaxLength } from "class-validator";
 import { Transform } from "class-transformer";
 
 export const ROLE_VALUES = [
@@ -55,4 +55,10 @@ export type RecoveryAction = (typeof RECOVERY_ACTIONS)[number];
 export class RecoveryDto {
   @IsIn(RECOVERY_ACTIONS as unknown as string[])
   action!: RecoveryAction;
+}
+
+export class UpdateEmailDto {
+  @IsEmail()
+  @MaxLength(254)
+  email!: string;
 }
