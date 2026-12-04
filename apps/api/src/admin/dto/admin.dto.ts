@@ -1,4 +1,4 @@
-import { ArrayMaxSize, IsArray, IsIn, IsOptional, IsString, MaxLength } from "class-validator";
+import { ArrayMaxSize, IsArray, IsIn, IsOptional, IsString, Matches, MaxLength } from "class-validator";
 import { Transform } from "class-transformer";
 
 export const ROLE_VALUES = [
@@ -34,6 +34,16 @@ export class ListUsersDto {
   @IsString()
   @MaxLength(80)
   q?: string;
+
+  @IsOptional()
+  @IsString()
+  @Matches(/^\d{1,5}$/)
+  page?: string;
+
+  @IsOptional()
+  @IsString()
+  @Matches(/^\d{1,3}$/)
+  limit?: string;
 }
 
 export const RECOVERY_ACTIONS = ["reset-link", "reset-mfa", "unlock", "sign-out", "resend-invite"] as const;
