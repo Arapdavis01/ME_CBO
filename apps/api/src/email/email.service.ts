@@ -15,7 +15,7 @@ type TemplateName =
 
 const NOTICE_FALLBACK = `<!doctype html><html><body style="margin:0;padding:24px;background:#f8fafc;font-family:system-ui,-apple-system,sans-serif;">
 <div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden;">
-<div style="background:#14532d;padding:24px 32px;color:#ffffff;"><h1 style="margin:0;font-size:20px;">Mosoriot Environmental CBO</h1></div>
+<div style="background:#14532d;padding:24px 32px;color:#ffffff;"><img src="https://www.mosoriotenvironmentalcbo.co.ke/logo.png" width="56" height="56" alt="Mosoriot Environmental CBO" style="display:block;border:0;border-radius:12px;background:#ffffff;margin:0 0 12px;"><h1 style="margin:0;font-size:20px;">Mosoriot Environmental CBO</h1></div>
 <div style="padding:32px;"><h2 style="margin:0 0 12px;font-size:22px;color:#0f172a;">{{heading}}</h2>
 {{#each lines}}<p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#475569;">{{this}}</p>{{/each}}
 {{#if ctaUrl}}<p style="margin:8px 0 24px;"><a href="{{ctaUrl}}" style="display:inline-block;background:#d97706;color:#ffffff;font-weight:700;padding:12px 24px;border-radius:8px;text-decoration:none;">{{#if ctaLabel}}{{ctaLabel}}{{else}}Open ME_CBO{{/if}}</a></p>{{/if}}
