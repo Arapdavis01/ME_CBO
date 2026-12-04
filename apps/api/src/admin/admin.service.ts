@@ -110,28 +110,36 @@ export class AdminService {
 
   /* ─── User accounts ─────────────────────────────────────── */
 
-  async users(q?: string) {
-    return this.prisma.user.findMany({
-      where: q
-        ? {
-            OR: [
-              { fullName: { contains: q, mode: "insensitive" } },
-              { email: { contains: q, mode: "insensitive" } },
-            ],
-          }
-        : {},
-      orderBy: [{ role: "asc" }, { fullName: "asc" }],
-      take: 300,
-      select: {
-        id: true,
-        fullName: true,
-        email: true,
-        role: true,
-        status: true,
-        lastLoginAt: true,
-        createdAt: true,
-      },
-    });
+  async users(q?: string, pageRaw?: string, limitRaw?: string) {
+    const where = q
+      ? {
+          OR: [
+            { fullName: { contains: q, mode: "insensitive" as const } },
+            { email: { contains: q, mode: "insensitive" as const } },
+          ],
+        }
+      : {};
+    const limit = Math.min(Math.max(Number(limitRaw) || 20, 1), 100);
+    const page = Math.max(Number(pageRaw) || 1, 1);
+    const [total, items] = await Promise.all([
+      this.prisma.user.count({ where }),
+      this.prisma.user.findMany({
+        where,
+        orderBy: [{ role: "asc" }, { fullName: "asc" }],
+        skip: (page - 1) * limit,
+        take: limit,
+        select: {
+          id: true,
+          fullName: true,
+          email: true,
+          role: true,
+          status: true,
+          lastLoginAt: true,
+          createdAt: true,
+        },
+      }),
+    ]);
+    return { items, total, page, pages: Math.max(1, Math.ceil(total / limit)) };
   }
 
   async updateUser(id: string, dto: UpdateUserDto, actor: Actor) {
