@@ -42,7 +42,7 @@ export class AdminController {
   @Get("users")
   @RequirePermissions("admin:users:manage")
   async users(@Query() q: ListUsersDto) {
-    return { items: await this.admin.users(q.q) };
+    return this.admin.users(q.q, q.page, q.limit);
   }
 
   @Patch("users/:id")
