@@ -11,6 +11,7 @@ import { usePermissions } from "@/hooks/usePermissions";
 import { roleLabel, type Role } from "@/lib/auth/permissions";
 import { Badge } from "@/components/ui/Badge";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { Pagination } from "@/components/ui/Pagination";
 
 const ASSIGNABLE: Role[] = [
   "MEMBER",
@@ -26,15 +27,18 @@ export default function UsersPage() {
   const { can } = usePermissions();
   const qc = useQueryClient();
   const [q, setQ] = useState("");
+  const [page, setPage] = useState(1);
   const [open, setOpen] = useState<string | null>(null);
   const allowed = can("admin:users:manage");
   const iAmChair = me?.role === "SUPER_ADMIN";
 
-  const { data, isLoading } = useQuery({
-    queryKey: ["admin", "users", q],
-    queryFn: async () => (await adminApi.users(q.trim())).items,
+  const { data: result, isLoading } = useQuery({
+    queryKey: ["admin", "users", q, page],
+    queryFn: () => adminApi.users(q.trim(), page, 20),
     enabled: allowed,
+    placeholderData: (prev) => prev,
   });
+  const data = result?.items;
 
   const update = useMutation({
     mutationFn: (v: { id: string; role?: string; status?: "ACTIVE" | "SUSPENDED" }) =>
@@ -176,7 +180,10 @@ export default function UsersPage() {
         />
         <input
           value={q}
-          onChange={(e) => setQ(e.target.value)}
+          onChange={(e) => {
+            setQ(e.target.value);
+            setPage(1);
+          }}
           placeholder="Search name or email…"
           className="w-full min-h-[44px] rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-elevated)] py-2.5 pl-10 pr-3 text-[16px] text-[var(--fg)] focus:border-[var(--accent)] focus-ring"
         />
@@ -193,6 +200,7 @@ export default function UsersPage() {
       ) : (
         <ul className="mt-4 space-y-2">{data.map(row)}</ul>
       )}
+      {result && <Pagination page={result.page} pages={result.pages} total={result.total} pageSize={20} onChange={setPage} />}
     </div>
   );
 }
