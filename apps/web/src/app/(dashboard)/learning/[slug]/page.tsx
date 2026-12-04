@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmDialog } from "@/components/ui/dialogs";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -92,8 +93,8 @@ export default function GuidePage() {
                 size="sm"
                 variant="outline"
                 disabled={remove.isPending}
-                onClick={() => {
-                  if (confirm("Delete this guide permanently?")) remove.mutate(data.id);
+                onClick={async () => {
+                  if (await confirmDialog("Delete this guide permanently?", { confirmLabel: "Delete guide" })) remove.mutate(data.id);
                 }}
               >
                 <Trash2 className="h-4 w-4" /> Delete
