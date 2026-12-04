@@ -22,6 +22,10 @@ const ROLE_LABELS: Record<string, string> = {
   SUPER_ADMIN: "Chairperson / CEO",
   OPERATIONS_ADMIN: "Secretary",
   FINANCE_ADMIN: "Treasurer",
+  VICE_CHAIRPERSON: "Vice-Chairperson",
+  ASSISTANT_SECRETARY: "Assistant Secretary",
+  COMMITTEE_MEMBER: "Committee Member",
+  ICT_MANAGER: "ICT Manager",
 };
 
 function initials(name: string) {
@@ -124,7 +128,7 @@ function Directory() {
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-semibold text-[var(--fg)]">{m.fullName}</p>
                 <p className="truncate text-xs text-[var(--fg-subtle)]">
-                  {m.role.replaceAll("_", " ").toLowerCase()}
+                  {ROLE_LABELS[m.role] ?? m.role.replaceAll("_", " ").toLowerCase()}
                   {m.location ? ` · ${m.location}` : ""}
                 </p>
               </div>
