@@ -1,17 +1,11 @@
 import { Badge } from "@/components/ui/Badge";
 
 const map: Record<string, { tone: "neutral" | "success" | "warning" | "danger" | "primary"; label: string }> = {
-  PENDING: { tone: "warning", label: "Pending" },
-  PROCESSING: { tone: "primary", label: "Processing" },
-  SUCCEEDED: { tone: "success", label: "Succeeded" },
-  FAILED: { tone: "danger", label: "Failed" },
-  CANCELLED: { tone: "neutral", label: "Cancelled" },
-  PAID: { tone: "success", label: "Paid" },
-  DUE: { tone: "warning", label: "Due" },
-  OVERDUE: { tone: "danger", label: "Overdue" },
-  WAIVED: { tone: "neutral", label: "Waived" },
+  RECORDED: { tone: "success", label: "Recorded" },
+  PENDING: { tone: "warning", label: "Waiting for approval" },
   APPROVED: { tone: "success", label: "Approved" },
   REJECTED: { tone: "danger", label: "Rejected" },
+  VOIDED: { tone: "neutral", label: "Voided" },
 };
 
 export function StatusBadge({ status }: { status: string }) {
