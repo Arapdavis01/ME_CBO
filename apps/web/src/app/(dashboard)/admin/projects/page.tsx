@@ -1,6 +1,7 @@
 // apps/web/src/app/(dashboard)/admin/projects/page.tsx
 "use client";
 
+import { confirmDialog } from "@/components/ui/dialogs";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -95,8 +96,8 @@ function ProjectsAdmin() {
                   size="sm"
                   variant="danger"
                   loading={remove.isPending && remove.variables?.id === p.id}
-                  onClick={() => {
-                    if (window.confirm(`Delete “${p.title}”? This cannot be undone.`)) remove.mutate(p);
+                  onClick={async () => {
+                    if (await confirmDialog(`Delete “${p.title}”? This cannot be undone.`, { confirmLabel: "Delete" })) remove.mutate(p);
                   }}
                 >
                   Delete
