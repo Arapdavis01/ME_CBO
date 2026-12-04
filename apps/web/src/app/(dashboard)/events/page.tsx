@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/Button";
 import { Loader2, Plus } from "lucide-react";
 import { EVENT_CATEGORIES, EVENT_CATEGORY_LABELS } from "@/types/events";
 import { cn } from "@/lib/utils";
+import { Pagination, slicePage } from "@/components/ui/Pagination";
 
 const filters = ["All", ...EVENT_CATEGORIES] as const;
 type Filter = (typeof filters)[number];
@@ -18,11 +19,14 @@ export default function EventsPage() {
   const { data, isLoading } = useEvents();
   const { can } = usePermissions();
   const [filter, setFilter] = useState<Filter>("All");
+  const [page, setPage] = useState(1);
+  const PAGE_SIZE = 12;
 
   const items = useMemo(() => {
     if (!data) return [];
     return filter === "All" ? data : data.filter((e) => e.category === filter);
   }, [data, filter]);
+  const paged = useMemo(() => slicePage(items, page, PAGE_SIZE), [items, page]);
 
   return (
     <div className="container-mobile py-5 sm:py-8">
@@ -47,7 +51,10 @@ export default function EventsPage() {
             <button
               key={f}
               type="button"
-              onClick={() => setFilter(f)}
+              onClick={() => {
+                setFilter(f);
+                setPage(1);
+              }}
               className={cn(
                 "shrink-0 rounded-full border px-3 py-1.5 text-sm font-medium transition-colors focus-ring min-h-[36px]",
                 filter === f
@@ -73,11 +80,12 @@ export default function EventsPage() {
         </Card>
       ) : (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {items.map((e) => (
+          {paged.items.map((e) => (
             <EventCard key={e.id} event={e} />
           ))}
         </div>
       )}
+      <Pagination page={paged.page} pages={paged.pages} total={paged.total} pageSize={PAGE_SIZE} onChange={setPage} />
     </div>
   );
 }
