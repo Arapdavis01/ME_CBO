@@ -1,5 +1,6 @@
 "use client";
 
+import { promptDialog } from "@/components/ui/dialogs";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { membersApi } from "@/lib/api/members.api";
@@ -66,8 +67,8 @@ export default function ApplicationsPage() {
                     size="sm"
                     variant="secondary"
                     loading={reject.isPending}
-                    onClick={() => {
-                      const note = window.prompt("Reason for rejection?") ?? "";
+                    onClick={async () => {
+                      const note = (await promptDialog("Why is this application being rejected? The reason is kept on record.", { title: "Reject application", confirmLabel: "Reject", danger: true, required: true })) ?? "";
                       if (note.trim()) reject.mutate({ id: a.id, note });
                     }}
                   >
