@@ -1,7 +1,7 @@
 import { Body, Controller, Get, HttpCode, Param, Patch, Post, Query } from "@nestjs/common";
 import { ApiCookieAuth, ApiTags } from "@nestjs/swagger";
 import { AdminService } from "./admin.service";
-import { ListUsersDto, RecoveryDto, SetRolePermissionsDto, UpdateUserDto } from "./dto/admin.dto";
+import { ListUsersDto, RecoveryDto, SetRolePermissionsDto, UpdateEmailDto, UpdateUserDto } from "./dto/admin.dto";
 import { RequirePermissions } from "../auth/decorators/permissions.decorator";
 import { CurrentUser } from "../auth/decorators/current-user.decorator";
 import { EmailService } from "../email/email.service";
@@ -64,6 +64,16 @@ export class AdminController {
     @CurrentUser() claims: AccessClaims,
   ) {
     return this.admin.recover(id, dto.action, { sub: claims.sub, role: claims.role });
+  }
+
+  @Patch("users/:id/email")
+  @RequirePermissions("admin:users:manage")
+  changeEmail(
+    @Param("id") id: string,
+    @Body() dto: UpdateEmailDto,
+    @CurrentUser() claims: AccessClaims,
+  ) {
+    return this.admin.changeEmail(id, dto.email, { sub: claims.sub, role: claims.role });
   }
 }
 
