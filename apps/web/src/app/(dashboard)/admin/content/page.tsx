@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmDialog } from "@/components/ui/dialogs";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -213,7 +214,7 @@ function AboutEditor() {
         saving={save.isPending}
         resetting={reset.isPending}
         onSave={() => save.mutate()}
-        onReset={() => confirm("Go back to the built-in About text? Your edits will be removed.") && reset.mutate()}
+        onReset={async () => { if (await confirmDialog("Go back to the built-in About text? Your edits will be removed.", { confirmLabel: "Reset" })) reset.mutate(); }}
         canReset={!!data?.value}
         viewHref="/about"
       />
@@ -314,7 +315,7 @@ function DonateEditor() {
         saving={save.isPending}
         resetting={reset.isPending}
         onSave={() => save.mutate()}
-        onReset={() => confirm("Go back to the built-in donation details?") && reset.mutate()}
+        onReset={async () => { if (await confirmDialog("Go back to the built-in donation details?", { confirmLabel: "Reset" })) reset.mutate(); }}
         canReset={!!data?.value}
         viewHref="/donate"
       />
