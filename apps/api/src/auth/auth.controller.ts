@@ -186,7 +186,7 @@ export class AuthController {
   @HttpCode(200)
   async requestReset(@Body() dto: PasswordResetRequestDto) {
     await this.auth.requestPasswordReset(dto.email);
-    return { ok: true }; // always 200 — don't leak emails
+    return { ok: true };
   }
 
   @Public()
