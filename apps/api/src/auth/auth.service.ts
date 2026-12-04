@@ -3,6 +3,7 @@ import {
   UnauthorizedException,
   ForbiddenException,
   BadRequestException,
+  NotFoundException,
   Logger,
 } from "@nestjs/common";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
@@ -349,7 +350,17 @@ export class AuthService {
   /* ------------------------------------------------------------------ */
   async requestPasswordReset(emailInput: string): Promise<void> {
     const user = await this.findUserByEmail(emailInput.trim().toLowerCase());
-    if (!user) return; // silent — don't leak which emails exist
+    // The CBO is a closed membership, so people are told plainly when an email is not registered.
+    // (The route is rate-limited to 3 requests a minute to make guessing emails impractical.)
+    if (!user) {
+      throw new NotFoundException("No account is registered with this email address. Check the spelling or contact the CBO office.");
+    }
+    if (user.status === "SUSPENDED") {
+      throw new ForbiddenException("This account is suspended. Please contact the CBO office.");
+    }
+    if (user.status === "PENDING") {
+      throw new BadRequestException("Your membership application is still waiting for approval. You will be able to sign in once it is approved.");
+    }
 
     const token = randomBytes(32).toString("hex");
     const tokenHash = createHash("sha256").update(token).digest("hex");
