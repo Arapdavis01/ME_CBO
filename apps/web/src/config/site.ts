@@ -16,12 +16,12 @@ export const siteConfig = {
   description:
     "Mosoriot Environmental CBO mobilizes, educates and empowers the Mosoriot community to conserve the environment, take climate action and build sustainable livelihoods and healthy communities.",
   contact: {
-    address: "P.O. Box 30307, Mosoriot, Kenya",
+    address: "P.O. Box 3-30307, Mosoriot, Kenya",
     phone: "0741 835 028",
     phoneTel: "+254741835028",
     email: "mosoriotenvironmentalcbo@gmail.com",
     location: "Mosoriot, Nandi County, Kenya",
-    physical: "opposite AIC Kosirai Plaza, behind Skylink Print Center,",
+    physical: "Opposite AIC Kosirai Plaza, behind Skylink Print Center",
   },
   /**
    * Legal standing. Fill in `registrationNumber` and `registeredYear` from your
