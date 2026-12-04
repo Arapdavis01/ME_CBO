@@ -1,72 +1,88 @@
-export type DonationStatus =
-  | "PENDING"
-  | "PROCESSING"
-  | "SUCCEEDED"
-  | "FAILED"
-  | "CANCELLED";
+export type FinanceKind = "INCOME" | "EXPENSE";
+export type FinanceStatus = "RECORDED" | "PENDING" | "APPROVED" | "REJECTED" | "VOIDED";
+export type PaymentMethod = "CASH" | "MPESA" | "BANK" | "OTHER";
 
-export type PaymentMethod = "MPESA" | "CARD" | "PAYPAL" | "BANK";
-
-export type Donation = {
+export type FinanceEntry = {
   id: string;
+  kind: FinanceKind;
+  category: string;
   amountKes: number;
-  method: PaymentMethod;
-  status: DonationStatus;
-  donorName: string;
-  donorEmail?: string | null;
-  donorPhone?: string | null;
-  message?: string | null;
+  entryDate: string; // YYYY-MM-DD
+  method: PaymentMethod | string;
+  reference: string | null;
+  party: string;
+  memberId: string | null;
+  periodYear: number | null;
+  note: string | null;
+  status: FinanceStatus;
+  createdByName: string;
+  reviewedByName: string | null;
+  reviewedAt: string | null;
+  reviewNote: string | null;
+  voidedAt: string | null;
+  voidReason: string | null;
   createdAt: string;
-  receiptUrl?: string | null;
-  isAnonymous: boolean;
 };
 
-export type DuesPlan = {
-  id: string;
-  name: string;
-  amountKes: number;
-  period: "MONTHLY" | "QUARTERLY" | "ANNUAL";
-  description: string;
-};
-
-export type DuesInvoice = {
-  id: string;
-  memberId: string;
-  memberName: string;
-  planName: string;
-  amountKes: number;
-  periodLabel: string;
-  dueDate: string;
-  status: "PAID" | "DUE" | "OVERDUE" | "WAIVED";
-  paidAt?: string | null;
-  method?: PaymentMethod | null;
-};
-
-export type Expense = {
-  id: string;
-  category:
-    | "SEEDLINGS"
-    | "EQUIPMENT"
-    | "TRANSPORT"
-    | "TRAINING"
-    | "ADMIN"
-    | "OUTREACH"
-    | "OTHER";
-  description: string;
-  amountKes: number;
-  paidTo: string;
-  receiptUrl?: string | null;
-  status: "PENDING" | "APPROVED" | "REJECTED" | "PAID";
-  requestedBy: string;
-  requestedAt: string;
-  approvedBy?: string | null;
-  approvedAt?: string | null;
+export type FinanceConfig = {
+  fees: { registrationKes: number; annualKes: number };
+  incomeCategories: string[];
+  expenseCategories: string[];
+  methods: string[];
+  memberCategories: string[];
 };
 
 export type FinanceSummary = {
-  totalDonationsKes: number;
-  totalDuesKes: number;
+  year: number;
+  totalIncomeKes: number;
   totalExpensesKes: number;
   balanceKes: number;
-  monthToDateKes: number;
+  pendingExpensesKes: number;
+  pendingExpenseCount: number;
+  monthIncomeKes: number;
+  monthExpensesKes: number;
+  months: { month: string; income: number; expenses: number }[];
+  incomeByCategory: { category: string; amountKes: number }[];
+  expenseByCategory: { category: string; amountKes: number }[];
+};
+
+export type EntryList = {
+  items: FinanceEntry[];
+  total: number;
+  page: number;
+  pages: number;
+  sumKes: number;
+};
+
+export type MemberPayment = {
+  id: string;
+  fullName: string;
+  phone: string | null;
+  registrationPaidKes: number;
+  subscriptionPaidKes: number;
+  otherPaidKes: number;
+  registrationOk: boolean;
+  subscriptionOk: boolean;
+};
+
+export type BudgetLine = { kind: FinanceKind; category: string; budgetKes: number; actualKes: number };
+
+export type OnlinePaymentsStatus = {
+  enabled: boolean;
+  provider: string;
+  message: string;
+  keys: Record<string, boolean>;
+};
+
+export type NewEntry = {
+  kind: FinanceKind;
+  category: string;
+  amountKes: number;
+  entryDate: string;
+  method: string;
+  reference?: string;
+  party?: string;
+  memberId?: string;
+  periodYear?: number;
+  note?: string;
 };

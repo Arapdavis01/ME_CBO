@@ -29,6 +29,7 @@ import { AdminModule } from "./admin/admin.module";
 import { ContentModule } from "./content/content.module";
 import { BlogModule } from "./blog/blog.module";
 import { NotificationsModule } from "./notifications/notifications.module";
+import { FinanceModule } from "./finance/finance.module";
 
 /* ─── Cross-cutting concerns ─────────────────────────────────────── */
 import { ThrottlerBehindProxyGuard } from "./common/guards/throttler.guard";
@@ -75,6 +76,7 @@ import { LoggingInterceptor } from "./common/interceptors/logging.interceptor";
     ContentModule,
     BlogModule,
     NotificationsModule,
+    FinanceModule,
 
     /* Add the remaining feature modules here as they are created
        (incidents, finance, petitions). A module that is not

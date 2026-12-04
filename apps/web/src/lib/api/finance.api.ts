@@ -1,70 +1,49 @@
 import { api } from "./client";
 import type {
-  Donation,
-  DuesPlan,
-  DuesInvoice,
-  Expense,
+  BudgetLine,
+  EntryList,
+  FinanceConfig,
+  FinanceEntry,
   FinanceSummary,
-  PaymentMethod,
+  MemberPayment,
+  NewEntry,
+  OnlinePaymentsStatus,
 } from "@/types/finance";
 
-export type StartDonationPayload = {
-  amountKes: number;
-  method: PaymentMethod;
-  donorName: string;
-  donorEmail?: string;
-  donorPhone?: string;
-  message?: string;
-  isAnonymous?: boolean;
+export type EntryFilters = {
+  kind?: "INCOME" | "EXPENSE";
+  status?: string;
+  category?: string;
+  memberId?: string;
+  from?: string;
+  to?: string;
+  q?: string;
+  page?: number;
+  limit?: number;
 };
 
-export type StartDonationResult =
-  | { status: "STK_SENT"; donation: Donation; checkoutRequestId: string }
-  | { status: "REDIRECT"; donation: Donation; checkoutUrl: string };
+const qs = (o: Record<string, string | number | undefined>) => {
+  const p = new URLSearchParams();
+  for (const [k, v] of Object.entries(o)) if (v !== undefined && v !== "") p.set(k, String(v));
+  const s = p.toString();
+  return s ? `?${s}` : "";
+};
 
 export const financeApi = {
-  /* Donations */
-  startDonation: (payload: StartDonationPayload) =>
-    api.post<StartDonationResult>("/finance/donations/start", payload),
-
-  donationStatus: (id: string) =>
-    api.get<{ donation: Donation }>(`/finance/donations/${id}`),
-
-  myDonations: () =>
-    api.get<{ items: Donation[] }>("/finance/donations/mine"),
-
-  allDonations: (params?: { status?: Donation["status"] }) => {
-    const q = params?.status ? `?status=${params.status}` : "";
-    return api.get<{ items: Donation[] }>(`/finance/donations${q}`);
-  },
-
-  /* Dues */
-  duesPlans: () => api.get<{ items: DuesPlan[] }>("/finance/dues/plans"),
-  myInvoices: () => api.get<{ items: DuesInvoice[] }>("/finance/dues/mine"),
-  allInvoices: (params?: { status?: DuesInvoice["status"] }) => {
-    const q = params?.status ? `?status=${params.status}` : "";
-    return api.get<{ items: DuesInvoice[] }>(`/finance/dues${q}`);
-  },
-  payInvoice: (id: string, method: PaymentMethod) =>
-    api.post<{ invoice: DuesInvoice }>(`/finance/dues/${id}/pay`, { method }),
-
-  /* Expenses */
-  expenses: (params?: { status?: Expense["status"] }) => {
-    const q = params?.status ? `?status=${params.status}` : "";
-    return api.get<{ items: Expense[] }>(`/finance/expenses${q}`);
-  },
-  createExpense: (payload: {
-    category: Expense["category"];
-    description: string;
-    amountKes: number;
-    paidTo: string;
-    receiptDataUrl?: string;
-  }) => api.post<{ expense: Expense }>("/finance/expenses", payload),
-  approveExpense: (id: string) =>
-    api.post<{ expense: Expense }>(`/finance/expenses/${id}/approve`),
-  rejectExpense: (id: string, reason: string) =>
-    api.post<{ expense: Expense }>(`/finance/expenses/${id}/reject`, { reason }),
-
-  /* Summary */
+  config: () => api.get<FinanceConfig>("/finance/config"),
   summary: () => api.get<{ summary: FinanceSummary }>("/finance/summary"),
+
+  entries: (f: EntryFilters = {}) => api.get<EntryList>(`/finance/entries${qs(f)}`),
+  create: (v: NewEntry) => api.post<FinanceEntry>("/finance/entries", v),
+  approve: (id: string) => api.post<FinanceEntry>(`/finance/entries/${id}/approve`),
+  reject: (id: string, reason: string) => api.post<FinanceEntry>(`/finance/entries/${id}/reject`, { reason }),
+  voidEntry: (id: string, reason: string) => api.post<FinanceEntry>(`/finance/entries/${id}/void`, { reason }),
+
+  members: (year?: number) => api.get<{ year: number; fees: FinanceConfig["fees"]; members: MemberPayment[] }>(`/finance/members${qs({ year })}`),
+
+  budget: (year?: number) => api.get<{ year: number; income: BudgetLine[]; expenses: BudgetLine[] }>(`/finance/budget${qs({ year })}`),
+  setBudget: (v: { year: number; kind: "INCOME" | "EXPENSE"; category: string; amountKes: number }) =>
+    api.post<{ year: number; income: BudgetLine[]; expenses: BudgetLine[] }>("/finance/budget", v),
+
+  online: () => api.get<OnlinePaymentsStatus>("/finance/online-payments"),
 };
