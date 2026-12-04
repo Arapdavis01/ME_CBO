@@ -63,6 +63,8 @@ export const adminApi = {
   emailTest: (to: string) => api.post<{ ok: boolean; message: string }>("/admin/email/test", { to }),
   recover: (id: string, action: RecoveryAction) =>
     api.post<{ ok: true; message: string; emailSent?: boolean }>(`/admin/users/${id}/recovery`, { action }),
+  changeEmail: (id: string, email: string) =>
+    api.patch<{ ok: true; message: string; email: string }>(`/admin/users/${id}/email`, { email }),
   updateUser: (id: string, input: { role?: string; status?: "ACTIVE" | "SUSPENDED" }) =>
     api.patch<{ user: AdminUser }>(`/admin/users/${id}`, input),
 };

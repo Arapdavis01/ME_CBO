@@ -136,7 +136,7 @@ export default function ProfilePage() {
                 <p className="flex min-h-[44px] items-center rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-muted)] px-3 text-sm text-[var(--fg-muted)]">
                   {data.email}
                 </p>
-                <p className="mt-1 text-xs text-[var(--fg-subtle)]">To change your email, ask the ICT Manager.</p>
+                <p className="mt-1 text-xs text-[var(--fg-subtle)]">To change your email, ask the ICT Manager (they do it from Admin → Users).</p>
               </div>
             </div>
 

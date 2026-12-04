@@ -64,6 +64,17 @@ export default function UsersPage() {
     onError: (e) => toast.error(e instanceof ApiError ? e.message : "Could not complete that."),
   });
 
+  const [emailDraft, setEmailDraft] = useState("");
+  const changeEmail = useMutation({
+    mutationFn: (v: { id: string; email: string }) => adminApi.changeEmail(v.id, v.email),
+    onSuccess: async (r) => {
+      toast.success(r.message);
+      setEmailDraft("");
+      await qc.invalidateQueries({ queryKey: ["admin", "users"] });
+    },
+    onError: (e) => toast.error(e instanceof ApiError ? e.message : "Could not change the email."),
+  });
+
   const ACTIONS: { action: RecoveryAction; label: string; hint: string; confirm?: string }[] = [
     { action: "reset-link", label: "Send password reset link", hint: "Emails a link that expires in 30 minutes." },
     { action: "unlock", label: "Unlock sign-in", hint: "Clears the lockout after too many wrong passwords." },
@@ -163,6 +174,40 @@ export default function UsersPage() {
                 </button>
               </li>
             ))}
+            <li className="space-y-2 border-t border-[var(--border)] pt-3">
+              <div className="text-sm">
+                <p className="font-medium text-[var(--fg)]">Change sign-in email</p>
+                <p className="text-xs text-[var(--fg-subtle)]">
+                  Currently {u.email}. Only do this after confirming the request with the member.
+                  They are signed out and both addresses get a notice.
+                </p>
+              </div>
+              <form
+                className="flex flex-wrap gap-2"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const v = emailDraft.trim();
+                  if (!v || !confirm(`Change this person's email to ${v}? They will be signed out.`)) return;
+                  changeEmail.mutate({ id: u.id, email: v });
+                }}
+              >
+                <input
+                  type="email"
+                  required
+                  value={emailDraft}
+                  onChange={(e) => setEmailDraft(e.target.value)}
+                  placeholder="new@email.com"
+                  className="min-h-[40px] min-w-0 flex-1 rounded-lg border bg-transparent px-3 text-sm"
+                />
+                <button
+                  type="submit"
+                  disabled={changeEmail.isPending}
+                  className="min-h-[40px] rounded-lg border px-3 text-sm font-medium disabled:opacity-50"
+                >
+                  {changeEmail.isPending ? "Saving…" : "Change email"}
+                </button>
+              </form>
+            </li>
           </ul>
         )}
       </li>
