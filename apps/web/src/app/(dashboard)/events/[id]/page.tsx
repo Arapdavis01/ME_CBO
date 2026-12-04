@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmDialog } from "@/components/ui/dialogs";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
@@ -33,7 +34,7 @@ export default function EventDetailPage() {
         : kind === "cancel"
           ? "Cancel this event? Members will see it as cancelled."
           : "Publish this event again?";
-    if (!window.confirm(ask)) return;
+    if (!(await confirmDialog(ask, { confirmLabel: kind === "delete" ? "Delete event" : kind === "cancel" ? "Cancel event" : "Publish", danger: kind !== "restore" }))) return;
     setWorking(kind);
     try {
       if (kind === "delete") {

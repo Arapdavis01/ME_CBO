@@ -1,5 +1,6 @@
 "use client";
 
+import { promptDialog } from "@/components/ui/dialogs";
 import { useEffect, useState } from "react";
 import { Check, Facebook, Link2, MessageCircle, Share2 } from "lucide-react";
 
@@ -22,7 +23,7 @@ export function ShareButtons({ url, title }: { url: string; title: string }) {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      window.prompt("Copy this link:", url);
+      void promptDialog("Press and hold or select the link, then copy it.", { title: "Copy this link", defaultValue: url, confirmLabel: "Done", cancelLabel: "Close", danger: false, multiline: false }); 
     }
   };
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { promptDialog } from "@/components/ui/dialogs";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
@@ -56,8 +57,8 @@ export default function IncidentDetailPage() {
             size="lg"
             fullWidth
             loading={resolve.isPending}
-            onClick={() => {
-              const note = window.prompt("Resolution note:") ?? "";
+            onClick={async () => {
+              const note = (await promptDialog("Describe how this was resolved.", { title: "Resolution note", confirmLabel: "Mark resolved", danger: false, required: true })) ?? "";
               if (note.trim()) resolve.mutate({ id: data.id, note });
             }}
           >

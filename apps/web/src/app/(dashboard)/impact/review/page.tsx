@@ -1,5 +1,6 @@
 "use client";
 
+import { promptDialog } from "@/components/ui/dialogs";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -107,9 +108,10 @@ export default function ReviewSubmissionsPage() {
                     size="sm"
                     variant="outline"
                     disabled={review.isPending}
-                    onClick={() => {
-                      const note = window.prompt("Reason for rejecting (optional):") ?? undefined;
-                      review.mutate({ id: c.id, decision: "REJECTED", note: note?.trim() || undefined });
+                    onClick={async () => {
+                      const note = await promptDialog("Reason for rejecting (optional):", { title: "Reject this claim", confirmLabel: "Reject", danger: true });
+                      if (note === null) return;
+                      review.mutate({ id: c.id, decision: "REJECTED", note: note.trim() || undefined });
                     }}
                   >
                     Reject

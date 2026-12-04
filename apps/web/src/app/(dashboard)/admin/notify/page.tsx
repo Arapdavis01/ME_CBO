@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmDialog } from "@/components/ui/dialogs";
 import { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -49,12 +50,12 @@ function Compose() {
     : audience === "ROLES" ? (roles.length ? `${roles.map((r) => roleLabel[r as Role]).join(", ")}` : "no role chosen")
     : `${picked.length} chosen ${picked.length === 1 ? "person" : "people"}`;
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!inApp && !email) return toast.error("Choose notification, email, or both.");
     if (audience === "ROLES" && !roles.length) return toast.error("Pick at least one role.");
     if (audience === "USERS" && !picked.length) return toast.error("Pick at least one person.");
-    if (!confirm(`Send "${title}" to ${who}${email ? " (including email)" : ""}?`)) return;
+    if (!(await confirmDialog(`Send “${title}” to ${who}${email ? ", by notification and email" : ""}?`, { title: "Send this message?", confirmLabel: "Send now", danger: false }))) return;
     send.mutate({
       audience,
       roles: audience === "ROLES" ? roles : undefined,

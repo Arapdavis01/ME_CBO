@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmDialog } from "@/components/ui/dialogs";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -125,8 +126,8 @@ export default function EventQrPage() {
             <Button
               variant="outline"
               loading={regenerate.isPending}
-              onClick={() => {
-                if (confirm("Create a new code? The old poster and QR will stop working. People already checked in stay.")) {
+              onClick={async () => {
+                if (await confirmDialog("Create a new code? The old poster and QR will stop working. People already checked in stay.", { title: "Create a new check-in code?", confirmLabel: "Create new code", danger: true })) {
                   regenerate.mutate();
                 }
               }}

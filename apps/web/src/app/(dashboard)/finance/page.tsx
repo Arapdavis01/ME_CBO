@@ -1,5 +1,6 @@
 "use client";
 
+import { promptDialog } from "@/components/ui/dialogs";
 import Link from "next/link";
 import { useState } from "react";
 import { AlertTriangle, ArrowDownRight, ArrowUpRight, Plus, Smartphone, Wallet } from "lucide-react";
@@ -108,7 +109,7 @@ function Overview() {
                     </div>
                     <div className="mt-2 flex gap-2">
                       <Button size="sm" loading={approve.isPending} onClick={() => approve.mutate(e.id)}>Approve</Button>
-                      <Button size="sm" variant="secondary" onClick={() => { const r = window.prompt("Why is this expense rejected?"); if (r && r.trim().length >= 3) reject.mutate({ id: e.id, reason: r.trim() }); }}>Reject</Button>
+                      <Button size="sm" variant="secondary" onClick={async () => { const r = await promptDialog("Why is this expense rejected?", { title: "Reject expense", confirmLabel: "Reject", danger: true, required: true, minLength: 3 }); if (r && r.length >= 3) reject.mutate({ id: e.id, reason: r }); }}>Reject</Button>
                     </div>
                   </div>
                 ))}

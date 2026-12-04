@@ -1,6 +1,7 @@
 // apps/web/src/app/(dashboard)/admin/announcements/page.tsx
 "use client";
 
+import { confirmDialog } from "@/components/ui/dialogs";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -220,7 +221,7 @@ function Notices() {
               <Button
                 size="sm"
                 variant="danger"
-                onClick={() => { if (window.confirm("Delete this notice?")) remove.mutate(a); }}
+                onClick={async () => { if (await confirmDialog("Delete this notice?", { confirmLabel: "Delete" })) remove.mutate(a); }}
               >
                 Delete
               </Button>

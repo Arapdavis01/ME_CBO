@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmDialog } from "@/components/ui/dialogs";
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -184,8 +185,8 @@ export default function RolesPage() {
               variant="outline"
               loading={reset.isPending}
               disabled={!current.customised || reset.isPending}
-              onClick={() => {
-                if (confirm(`Reset ${current.label} to the built-in permissions?`)) reset.mutate();
+              onClick={async () => {
+                if (await confirmDialog(`Reset ${current.label} to the built-in permissions?`, { confirmLabel: "Reset" })) reset.mutate();
               }}
             >
               <RotateCcw className="h-4 w-4" /> Reset to built-in

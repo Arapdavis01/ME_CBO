@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmDialog } from "@/components/ui/dialogs";
 import Link from "next/link";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -162,8 +163,8 @@ export default function InventoryPage() {
               canRequest={can("inventory:checkout")}
               canManage={can("inventory:manage")}
               onRequested={refresh}
-              onRemove={() => {
-                if (confirm(`Remove “${it.name}” from the inventory?`)) remove.mutate(it.id);
+              onRemove={async () => {
+                if (await confirmDialog(`Remove “${it.name}” from the inventory?`, { confirmLabel: "Remove" })) remove.mutate(it.id);
               }}
             />
           ))}
