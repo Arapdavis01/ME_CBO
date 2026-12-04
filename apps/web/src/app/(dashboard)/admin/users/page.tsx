@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmDialog } from "@/components/ui/dialogs";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -164,8 +165,8 @@ export default function UsersPage() {
                 <button
                   type="button"
                   disabled={recover.isPending}
-                  onClick={() => {
-                    if (a.confirm && !confirm(a.confirm)) return;
+                  onClick={async () => {
+                    if (a.confirm && !(await confirmDialog(a.confirm))) return;
                     recover.mutate({ id: u.id, action: a.action });
                   }}
                   className="min-h-[40px] rounded-lg border px-3 text-sm font-medium disabled:opacity-50"
@@ -184,10 +185,10 @@ export default function UsersPage() {
               </div>
               <form
                 className="flex flex-wrap gap-2"
-                onSubmit={(e) => {
+                onSubmit={async (e) => {
                   e.preventDefault();
                   const v = emailDraft.trim();
-                  if (!v || !confirm(`Change this person's email to ${v}? They will be signed out.`)) return;
+                  if (!v || !(await confirmDialog(`Change this person's email to ${v}? They will be signed out of every device.`, { title: "Change sign-in email?", confirmLabel: "Change email", danger: false }))) return;
                   changeEmail.mutate({ id: u.id, email: v });
                 }}
               >
