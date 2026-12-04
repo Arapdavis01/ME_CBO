@@ -26,9 +26,17 @@ import type {
 } from "./dto/members.dto";
 
 const INVITE_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
-const ADMIN_ROLES: Role[] = ["OPERATIONS_ADMIN", "FINANCE_ADMIN", "ICT_MANAGER"];
+const ADMIN_ROLES: Role[] = ["OPERATIONS_ADMIN", "FINANCE_ADMIN", "ICT_MANAGER", "VICE_CHAIRPERSON", "ASSISTANT_SECRETARY", "COMMITTEE_MEMBER"];
 /** Roles shown to ordinary members as "the leadership". */
-const LEADERSHIP_ROLES: Role[] = ["SUPER_ADMIN", "OPERATIONS_ADMIN", "FINANCE_ADMIN", "ICT_MANAGER"];
+const LEADERSHIP_ROLES: Role[] = [
+  "SUPER_ADMIN",
+  "VICE_CHAIRPERSON",
+  "OPERATIONS_ADMIN",
+  "ASSISTANT_SECRETARY",
+  "FINANCE_ADMIN",
+  "COMMITTEE_MEMBER",
+  "ICT_MANAGER",
+];
 
 type Actor = { id: string; role: Role };
 
@@ -365,10 +373,12 @@ export class MembersService {
       this.prisma.user.count({ where: { status: "ACTIVE" } }),
       this.prisma.user.findMany({
         where: { status: "ACTIVE", role: { in: LEADERSHIP_ROLES } },
-        orderBy: [{ role: "asc" }, { fullName: "asc" }],
+        orderBy: [{ fullName: "asc" }],
         select: { id: true, fullName: true, role: true, avatarUrl: true },
       }),
     ]);
+    // show the officers in the order of the Constitution, not the database order
+    leaders.sort((a, b) => LEADERSHIP_ROLES.indexOf(a.role) - LEADERSHIP_ROLES.indexOf(b.role));
     return { activeMembers, leaders };
   }
 
