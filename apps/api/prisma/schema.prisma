@@ -16,6 +16,7 @@ datasource db {
 enum Role {
   SUPER_ADMIN
   OPERATIONS_ADMIN
+  SECRETARY
   FINANCE_ADMIN
   TEAM_LEAD
   MEMBER
