@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
 import { siteConfig } from "@/config/site";
 
@@ -14,7 +16,16 @@ export function AuthShell({
 }) {
   return (
     <main className="flex min-h-[100dvh] flex-col bg-[var(--bg)]">
-      <div className="container-mobile flex flex-1 flex-col justify-center py-8 sm:py-12">
+      <div className="container-mobile pt-4">
+        <Link
+          href="/"
+          className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--bg-elevated)] px-4 text-sm font-medium text-[var(--fg)] shadow-sm hover:bg-[var(--bg-muted)]"
+        >
+          <ArrowLeft className="h-4 w-4" aria-hidden />
+          Back to the ME_CBO website
+        </Link>
+      </div>
+      <div className="container-mobile flex flex-1 flex-col justify-center py-6 sm:py-10">
         {/* The logo image already contains the name "ME CBO" */}
         <div className="mx-auto mb-6 flex justify-center">
           <Logo height={120} priority />
